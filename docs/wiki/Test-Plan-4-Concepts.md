@@ -1,68 +1,113 @@
 # Test Plan — 4 Testing Concepts (`localbrand.` Flutter App)
 
-ឯកសារនេះកំណត់ផែនការធ្វើតេស្តសម្រាប់កម្មវិធី Flutter **localbrand.** ដោយផ្អែកលើ **គោលការណ៍តេស្តទាំង ៤ (4 Testing Concepts)** ដើម្បីធានាបាននូវភាពត្រឹមត្រូវនៃ Logic, ភាពស្អាតនៃ UI, ភាពត្រូវគ្នាជាមួយ Backend API, និងភាពធន់ក្នុងស្ថានភាពជាក់ស្តែង។
+ឯកសារនេះកំណត់ផែនការធ្វើតេស្តស្តង់ដារសម្រាប់កម្មវិធី Flutter **localbrand.** ដោយអនុវត្តតាម **គោលការណ៍តេស្តទាំង ៤ (4 Testing Concepts)** គ្របដណ្តប់លើ **២៦ ឯកសារតេស្ត (១០៦ ករណីតេស្ត)** ដើម្បីធានាភាពត្រឹមត្រូវនៃ Logic, UI/UX, API Integration, និងភាពធន់ក្នុងស្ថានភាពជាក់ស្តែង។
 
 ---
 
-## គោលការណ៍ទី ១៖ Unit Testing (ការតេស្ត Logic និង Data Models)
-- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ Business Logic, State Management (Riverpod Notifiers), URL Configuration, Data Parsing, និង Storage Persistence ដោយឯករាជ្យពី UI និង Network។
-- **វិធីសាស្ត្រ**៖ ប្រើ `flutter_test` (`test(...)`), `ProviderContainer`, និង `SharedPreferences.setMockInitialValues({})`។
-- **ឯកសារតេស្តពាក់ព័ន្ធ**៖
-  - `test/api_foundation_test.dart` — ពិនិត្យ `AppConfig` (HTTPS fallback, 60s Render timeouts, debug/release URL)
-  - `test/auth_service_test.dart` — ពិនិត្យ `AuthService` token storage, login, និង session restore
-  - `test/cambodia_data_test.dart` — ពិនិត្យខេត្ត/ក្រុង, ក្រុមហ៊ុនដឹកជញ្ជូន, និងការបម្លែងរូបិយប័ណ្ណ USD/KHR
-  - `test/cart_test.dart` — ពិនិត្យការគណនា Subtotal, បរិមាណទំនិញ, និង Promo Discount
-  - `test/orders_test.dart` — ពិនិត្យ Model និង State នៃការកុម្ម៉ង់
-  - `test/profile_avatar_persistence_test.dart` — ពិនិត្យការ Sync `avatarUrl` ទៅ Backend និងការស្តារឡើងវិញក្រោយ Logout/Refresh
+## 1. រចនាសម្ព័ន្ធគោលការណ៍តេស្តទាំង ៤ (Testing Pyramid & Strategy)
+
+```mermaid
+flowchart TB
+    C4["4. Resilience, Cold-Start & Performance Testing (Render 60s, Offline Gazetteer, Responsive)"]
+    C3["3. Integration & API Contract Testing (GoRouter Guard, MongoDB Schema, Checkout & Orders Flow)"]
+    C2["2. Widget Testing (UI Rendering, Form Validation, Sheets, Theme & Language Toggle)"]
+    C1["1. Unit Testing (Riverpod Notifiers, Models, AppConfig, Currency & Scoped Persistence)"]
+    C1 --> C2 --> C3 --> C4
+```
 
 ---
 
-## គោលការណ៍ទី ២៖ Widget Testing (ការតេស្ត UI Components & User Interaction)
-- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ថា UI Widget បង្ហាញអត្ថបទខ្មែរ/អង់គ្លេសត្រឹមត្រូវ, Form Validation ដំណើរការ, ការចុចប៊ូតុងបើក Bottom Sheet/Dialog បានត្រឹមត្រូវ និងគ្មាន Layout Overflow។
-- **វិធីសាស្ត្រ**៖ ប្រើ `testWidgets(...)`, `WidgetTester.pumpWidget`, `tap`, `enterText`, `ensureVisible`, និង `expect(find..., ...)`។
-- **ឯកសារតេស្តពាក់ព័ន្ធ**៖
-  - `test/splash_screen_test.dart` — ពិនិត្យ Brand Hero, Pills, និង Progress Footer
-  - `test/auth_screen_test.dart` — ពិនិត្យ Validation, Sign In Error SnackBar, និងប៊ូតុង `Continue with Google`
-  - `test/home_redesign_test.dart` — ពិនិត្យ Carousel, Categories, Flash Deals, Mood Pills, និង Size Picker
-  - `test/shop_redesign_test.dart` — ពិនិត្យ Search/Sort, Color Swatches, Red Heart, និង Grid/List Toggle
-  - `test/cart_redesign_test.dart` — ពិនិត្យ Free-Shipping Card, Steppers, និង Cross-Sell
-  - `test/khqr_payment_screen_test.dart` — ពិនិត្យ `KhqrTicketCard`, ធនាគារ និង `KhqrSuccessSheet`
-  - `test/vouchers_screen_test.dart` — ពិនិត្យ Redeem, VIP Banner, និង Coupon Tickets
-  - `test/security_screen_test.dart` — ពិនិត្យ 2FA, Password, Sessions, និង Delete Account Card
-  - `test/notifications_screen_test.dart` — ពិនិត្យ 72px Header, Filters, Feed, និង Mark All Read
-  - `test/edit_profile_avatar_test.dart` — ពិនិត្យការប្តូរ និងលុបរូបភាពប្រវត្តិរូប
-  - `test/widget_test.dart` — ពិនិត្យ Bottom Nav ៥ Tab, Language/Theme Toggle, និង Desktop/Mobile Layout
+## 2. លម្អិតគោលការណ៍តេស្តទាំង ៤ (Detailed 4 Testing Concepts)
 
----
+### Concept 1 — Unit Testing (ការតេស្ត Business Logic, Models & State)
+- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ការគណនា, State Transitions, Data Serialization, URL Configuration, និង Local Storage ដោយឯករាជ្យពី UI និង Network។
+- **ឧបករណ៍ (Tools)**៖ `flutter_test` (`test()`), `ProviderContainer`, `SharedPreferences.setMockInitialValues({})`។
+- **វិសាលភាព (Scope)**៖
+  - URL resolution (`AppConfig.resolveApiBaseUrl` សម្រាប់ Emulator, Desktop, Release)
+  - Auth token lifecycle (`TokenStorage`, `AuthService.restoreSession`, `updateProfile`)
+  - Cart math (Subtotal, quantity steppers, promo discount, `$50` free-shipping threshold)
+  - Cambodia data & currency formatting (`USD ($)` ↔ `KHR (៛)`)
+  - Profile avatar MongoDB sync & re-login restore (`CustomerProfileNotifier`)
 
-## គោលការណ៍ទី ៣៖ Integration & API Contract Testing (ការតេស្តលំហូរ និងទម្រង់ទិន្នន័យ)
+### Concept 2 — Widget Testing (ការតេស្ត UI Components & User Interaction)
+- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ថា Widget បង្ហាញត្រឹមត្រូវទាំងភាសាខ្មែរ/អង់គ្លេស និង Light/Dark Mode, Form Validation ដំណើរការ, Bottom Sheet/Dialog បើកបានត្រឹមត្រូវ, និងគ្មាន Layout Overflow។
+- **ឧបករណ៍ (Tools)**៖ `testWidgets()`, `WidgetTester`, `pumpAndSettle()`, `tap()`, `enterText()`, `ensureVisible()`។
+- **វិសាលភាព (Scope)**៖
+  - `SplashScreen` (Brand Hero, Feature Pills, Gradient Progress Footer)
+  - `AuthScreen` (Email/Password validation, Error SnackBar, Full-width `Continue with Google` button)
+  - `HomeScreen` & `ShopScreen` (Hero Carousel, Flash Deals, Color Swatches, Red Heart, Grid/List Toggle)
+  - `CartScreen`, `VouchersScreen`, `SecurityScreen`, `NotificationsScreen`, `EditProfileScreen`
+  - `KhqrPaymentScreen` (`KhqrTicketCard`, Bank Quick-Launch Row, `KhqrSuccessSheet`)
+
+### Concept 3 — Integration & API Contract Testing (ការតេស្តលំហូរឆ្លងទំព័រ & API Contract)
 - **គោលបំណង**៖ ផ្ទៀងផ្ទាត់លំហូរឆ្លងទំព័រ (End-to-End Navigation Flows) និងភាពត្រូវគ្នានៃ JSON Contract រវាង Flutter Models និង Express/MongoDB Backend។
-- **វិធីសាស្ត្រ**៖ ប្រើ `GoRouter` ពិតក្នុង `ProviderContainer` + Fake/Mock Services ដើម្បីតេស្ត Redirects និង Contract Parsing។
-- **ឯកសារតេស្តពាក់ព័ន្ធ**៖
-  - `test/router_auth_guard_test.dart` — ពិនិត្យ `appRouterProvider` Redirects ពេល Login, Logout, និង `401 Unauthorized`
-  - `test/mongodb_contract_test.dart` — ពិនិត្យ JSON Schema Contract នៃ Products/Orders ពី MongoDB
-  - `test/catalog_test.dart` — ពិនិត្យការផ្ទុក Catalog និងបង្ហាញលើ `LocalbrandApp`
-  - `test/checkout_test.dart` — ពិនិត្យលំហូរ Checkout ជាមួយ Address, Carrier, និង Payment
-  - `test/orders_redesign_test.dart` — ពិនិត្យការចុច Track ពី `OrdersScreen` ទៅ `OrderDetailScreen`
-  - `test/track_order_screen_test.dart` — ពិនិត្យការស្វែងរក និងបង្ហាញ Timeline តាមលេខកុម្ម៉ង់
-  - `test/payment_methods_test.dart` — ពិនិត្យ `PaymentMethodsScreen` និង `CardFormScreen`
-  - `test/address_form_test.dart` — ពិនិត្យ `AddressFormScreen` ជាមួយ Label និង Pickers
+- **ឧបករណ៍ (Tools)**៖ `GoRouter` (`appRouterProvider`), `ProviderScope` overrides, Fake/Mock Repositories & Services។
+- **វិសាលភាព (Scope)**៖
+  - Auth Guard redirects (Logged out → `/auth`, Login → `/`, `401 Unauthorized` → `/auth`, Single `GoRouter` instance)
+  - MongoDB JSON schema compatibility (`/api/products`, `/api/orders`, `/api/auth/me`)
+  - Checkout end-to-end flow (Saved Address → Carrier → KHQR/COD)
+  - Orders lifecycle (`OrdersScreen` → `OrderDetailScreen` → `TrackOrderScreen`)
+  - 4-Level Address Form & Card Form workflows
+
+### Concept 4 — Resilience, Cold-Start & Performance Testing (ការតេស្តភាពធន់ និងល្បឿន)
+- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ថាកម្មវិធីមិនគាំងឬបាត់បង់ទិន្នន័យពេល Render Server យឺត (Cold Start), ពេល Offline, ពេល Polling ត្រូវគោរព Bakong Quota, និងបង្ហាញស្អាតលើគ្រប់ទំហំអេក្រង់។
+- **ឧបករណ៍ (Tools)**៖ `Completer<ApiHealth>` delay simulation, Unreachable service mocks, Bundled JSON offline loader, Multi-viewport widget tests។
+- **វិសាលភាព (Scope)**៖
+  - Render Cold-Start Warmup (~5s delay tolerance) + Auto-Retry (3 ដង) + `ព្យាយាមម្តងទៀត` / `បន្តចូលកម្មវិធី →`
+  - `60s` API Timeout & `3s` KHQR Polling Interval (ការពារ Bakong Daily Quota)
+  - Offline 4-Level Cambodia Gazetteer (`25` ខេត្ត/ក្រុង → ស្រុក/ខណ្ឌ → ឃុំ/សង្កាត់ → ភូមិ)
+  - Scoped Persistence តាមគណនី User ពេល Refresh / Logout / Re-login
+  - Responsive Mobile & Desktop WebApp layout (0 `RenderFlex` overflows)
 
 ---
 
-## គោលការណ៍ទី ៤៖ Resilience, Cold-Start & Performance Testing (ការតេស្តភាពធន់ និងល្បឿន)
-- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ថាកម្មវិធីមិនគាំងឬបាត់បង់ទិន្នន័យពេល Server យឺត (Render Cold Start), ពេល Offline, ពេល Polling ត្រូវគោរព Quota, និងបង្ហាញស្អាតលើគ្រប់ទំហំអេក្រង់។
-- **វិធីសាស្ត្រ**៖ ប្រើ `Completer` ពន្យារពេល Server Response, Unreachable Service Simulation, Offline Bundled JSON Verification, និង Multi-Viewport Tests។
-- **ករណីតេស្តសំខាន់ៗ**៖
-  - `test/splash_screen_test.dart` — ផ្ទៀងផ្ទាត់ការរង់ចាំ Render Cold Start (~5s delay) និងប៊ូតុង `ព្យាយាមម្តងទៀត` / `បន្តចូលកម្មវិធី →` ពេល Server មិនឆ្លើយតប
-  - `test/api_foundation_test.dart` — ផ្ទៀងផ្ទាត់ Timeout ៦០ វិនាទី និងចន្លោះពេល KHQR Poll ៣ វិនាទី (Bakong Quota Protection)
-  - `test/address_form_test.dart` — ផ្ទៀងផ្ទាត់ `CambodiaGeoRepository` ផ្ទុកខេត្ត ២៥ និងស្រុក/ឃុំ/ភូមិ Offline ១០០%
-  - `test/header_and_persistence_test.dart` — ផ្ទៀងផ្ទាត់ Scoped Persistence តាមគណនី User ពេល Refresh/Relogin
-  - `test/widget_test.dart` — ផ្ទៀងផ្ទាត់ Responsive Layout ទាំង Mobile និង Desktop WebApp (គ្មាន RenderFlex Overflow)
+## 3. តារាង Mapping ឯកសារតេស្តទាំង ២៦ (Complete Test Inventory)
+
+| គោលការណ៍ (Concept) | ឯកសារតេស្ត (`test/*.dart`) | គោលដៅផ្ទៀងផ្ទាត់ |
+| :--- | :--- | :--- |
+| **1. Unit** | `api_foundation_test.dart` | `AppConfig` URL resolution, timeouts, poll interval |
+| **1. Unit** | `auth_service_test.dart` | `AuthService` token storage & session restore |
+| **1. Unit** | `cambodia_data_test.dart` | 25 provinces, carriers, USD/KHR formatters |
+| **1. Unit** | `cart_test.dart` | Cart calculations & promo discount logic |
+| **1. Unit** | `orders_test.dart` | Order model serialization & transitions |
+| **1. Unit** | `profile_avatar_persistence_test.dart` | Avatar MongoDB sync & re-login restore |
+| **2. Widget** | `splash_screen_test.dart` | Brand hero, progress footer, Render warmup UI |
+| **2. Widget** | `auth_screen_test.dart` | Validation, error SnackBar, `Continue with Google` |
+| **2. Widget** | `home_redesign_test.dart` | Carousel, categories, flash deals, size picker |
+| **2. Widget** | `shop_redesign_test.dart` | Search/sort, color swatches, red heart, Grid/List |
+| **2. Widget** | `cart_redesign_test.dart` | Free-shipping card, steppers, cross-sell |
+| **2. Widget** | `khqr_payment_screen_test.dart` | `KhqrTicketCard`, Bakong header, `KhqrSuccessSheet` |
+| **2. Widget** | `vouchers_screen_test.dart` | 72px header, redeem, VIP banner, tickets |
+| **2. Widget** | `security_screen_test.dart` | 72px header, 2FA, password, sessions |
+| **2. Widget** | `notifications_screen_test.dart` | 72px header, filter tabs, feed, mark all read |
+| **2. Widget** | `edit_profile_avatar_test.dart` | Photo picker sheet, URL input, remove photo |
+| **2. Widget** | `widget_test.dart` | 5-tab nav, lang/theme toggle, responsive layout |
+| **3. Integration** | `router_auth_guard_test.dart` | Single `GoRouter` & login/logout/401 redirects |
+| **3. Integration** | `mongodb_contract_test.dart` | JSON contract with Express/MongoDB backend |
+| **3. Integration** | `catalog_test.dart` | Catalog loading in `LocalbrandApp` |
+| **3. Integration** | `checkout_test.dart` | End-to-end checkout flow |
+| **3. Integration** | `orders_redesign_test.dart` | `OrdersScreen` → `OrderDetailScreen` navigation |
+| **3. Integration** | `track_order_screen_test.dart` | Order tracking search & timeline |
+| **3. Integration** | `payment_methods_test.dart` | `PaymentMethodsScreen` & `CardFormScreen` |
+| **3. Integration** | `address_form_test.dart` | `AddressFormScreen` label & 4-level pickers |
+| **4. Resilience** | `header_and_persistence_test.dart` | Scoped persistence across sessions |
 
 ---
 
-## លក្ខណៈវិនិច្ឆ័យជោគជ័យ (Pass Criteria)
-- `dart format --output=none --set-exit-if-changed lib test` → **0 formatting issues**
-- `flutter analyze --no-pub` → **No issues found!**
-- `flutter test --no-pub` → **100% of test cases pass** (គ្មាន Failed ឬ Pending Timers)
+## 4. របៀបដំណើរការតេស្ត និងលក្ខណៈវិនិច្ឆ័យជោគជ័យ (Execution & Pass Criteria)
+
+```powershell
+cd d:\Desktop\localbrand\flutter_app
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+```
+
+**លក្ខណៈវិនិច្ឆ័យជោគជ័យ (Pass Criteria)**៖
+- ✅ `dart format` → 0 files needing formatting
+- ✅ `flutter analyze --no-pub` → `No issues found!`
+- ✅ `flutter test --no-pub` → `106 / 106` tests pass, 0 failures, 0 pending timers
+
+---
+
+⬅️ មុន៖ [[Week 5 — Orders, 4-Concept Testing & Release|Week-5-Orders-Testing-Release]] | 🏠 [[Home]] | បន្ទាប់៖ [[Test Results|Test-Results]] ➡️
