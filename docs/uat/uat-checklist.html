@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>localbrand. — UAT Checklist &amp; PDF Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --amber: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --pass: #16a34a;
+      --pass-bg: #ecfdf5;
+      --fail: #dc2626;
+      --fail-bg: #fef2f2;
+      --blocked: #d97706;
+      --blocked-bg: #fffbeb;
+      --pending: #475569;
+      --pending-bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Kantumruy Pro', 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* Header */
+    .top-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+
+    .brand-title .blue { color: var(--blue); }
+    .brand-title .dot { color: var(--amber); }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn:hover { background: #f1f5f9; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--blue-dark); }
+
+    .btn-pass {
+      background: var(--pass-bg);
+      border-color: #bbf7d0;
+      color: var(--pass);
+    }
+    .btn-pass:hover { background: #dcfce7; }
+
+    /* Metadata Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-top: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    /* KPI Summary */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      min-width: 240px;
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-top: 14px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .id-badge {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 11.5px;
+      color: var(--blue);
+      background: #eff6ff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .module-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .case-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .case-steps {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .status-pass { background: var(--pass-bg); color: var(--pass); border-color: #bbf7d0; }
+    .status-fail { background: var(--fail-bg); color: var(--fail); border-color: #fecaca; }
+    .status-blocked { background: var(--blocked-bg); color: var(--blocked); border-color: #fde68a; }
+    .status-pending { background: var(--pending-bg); color: var(--pending); border-color: var(--border); }
+
+    .note-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .print-badge { display: none; }
+
+    /* Sign-off Box */
+    .signoff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 8px;
+    }
+
+    .signoff-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .signoff-box .role-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .signoff-box .line {
+      border-top: 1px solid #94a3b8;
+      padding-top: 6px;
+      margin-top: 34px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Print / PDF Styles (A4) */
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .no-print,
+      .actions,
+      .toolbar,
+      .status-select {
+        display: none !important;
+      }
+      .print-badge {
+        display: inline-block !important;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        border: 1px solid transparent;
+      }
+      .top-header,
+      .card,
+      .kpi,
+      .table-wrap {
+        box-shadow: none;
+        border-color: #cbd5e1;
+      }
+      .field input,
+      .field select,
+      .note-input {
+        border: none;
+        padding: 2px 0;
+        background: transparent;
+      }
+      table { min-width: 100%; }
+      tr { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-wrap">
+        <div class="brand-icon">lb</div>
+        <div>
+          <h1 class="brand-title">local<span class="blue">brand</span><span class="dot">.</span> — UAT Checklist &amp; Report</h1>
+          <p class="brand-sub">User Acceptance Testing (ការធ្វើតេស្តទទួលយកដោយអ្នកប្រើប្រាស់) • Exportable to PDF</p>
+        </div>
+      </div>
+      <div class="actions no-print">
+        <button type="button" class="btn btn-pass" onclick="markAllPass()">✓ Mark All Pass</button>
+        <button type="button" class="btn" onclick="resetAll()">↺ Reset</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">⤓ Export PDF Report</button>
+      </div>
+    </header>
+
+    <!-- Tester Metadata -->
+    <section class="card">
+      <h2 class="section-title">ព័ត៌មានអ្នកធ្វើតេស្ត &amp; បរិស្ថាន (Tester &amp; Environment Info)</h2>
+      <div class="meta-grid">
+        <div class="field">
+          <label for="testerName">Tester Name (ឈ្មោះអ្នកតេស្ត)</label>
+          <input id="testerName" type="text" placeholder="e.g. Pa Panha / Instructor" oninput="saveMeta()" />
+        </div>
+        <div class="field">
+          <label for="testerRole">Role (តួនាទី)</label>
+          <select id="testerRole" onchange="saveMeta()">
+            <option value="Instructor / Reviewer">Instructor / Reviewer (គ្រូបង្រៀន)</option>
+            <option value="End User">End User (អ្នកប្រើប្រាស់ទូទៅ)</option>
+            <option value="QA Engineer">QA Engineer</option>
+            <option value="Developer">Developer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="platform">Platform / Device</label>
+          <select id="platform" onchange="saveMeta()">
+            <option value="Android APK (Release)">Android APK (Release)</option>
+            <option value="Android APK (Debug)">Android APK (Debug)</option>
+            <option value="Flutter Web (Chrome)">Flutter Web (Chrome)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="testDate">Test Date (កាលបរិច្ឆេទ)</label>
+          <input id="testDate" type="date" oninput="saveMeta()" />
+        </div>
+        <div class="field">
+          <label for="appVersion">Build / Backend</label>
+          <input id="appVersion" type="text" value="v1.0.0 • Render / Local" oninput="saveMeta()" />
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total UAT Cases</div>
+        <div class="kpi-val" id="kpiTotal">16</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" style="color: var(--pass);">Passed</div>
+        <div class="kpi-val" style="color: var(--pass);" id="kpiPass">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" style="color: var(--fail);">Failed</div>
+        <div class="kpi-val" style="color: var(--fail);" id="kpiFail">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" style="color: var(--blocked);">Blocked</div>
+        <div class="kpi-val" style="color: var(--blocked);" id="kpiBlocked">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pending</div>
+        <div class="kpi-val" style="color: var(--pending);" id="kpiPending">16</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" style="color: var(--blue);">Pass Rate</div>
+        <div class="kpi-val" style="color: var(--blue);" id="kpiRate">0%</div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <div class="toolbar no-print">
+      <div class="pill-group" id="filterGroup">
+        <button type="button" class="pill active" onclick="setFilter('all', this)">All (ទាំងអស់)</button>
+        <button type="button" class="pill" onclick="setFilter('pending', this)">Pending</button>
+        <button type="button" class="pill" onclick="setFilter('pass', this)">Pass</button>
+        <button type="button" class="pill" onclick="setFilter('fail', this)">Fail</button>
+        <button type="button" class="pill" onclick="setFilter('blocked', this)">Blocked</button>
+      </div>
+      <input id="searchBox" class="search-input" type="text" placeholder="ស្វែងរក UAT ID ឬមុខងារ..." oninput="renderTable()" />
+    </div>
+
+    <!-- Checklist Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 110px;">ID / Module</th>
+            <th style="width: 280px;">Test Scenario &amp; Steps</th>
+            <th style="width: 230px;">Expected Result</th>
+            <th style="width: 120px;">Status</th>
+            <th>Actual Result / Notes</th>
+          </tr>
+        </thead>
+        <tbody id="uatBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Sign-Off Section (Visible in Web & PDF) -->
+    <section class="card">
+      <h2 class="section-title">ការបញ្ជាក់ និងចុះហត្ថលេខា (UAT Sign-Off)</h2>
+      <div class="signoff-grid">
+        <div class="signoff-box">
+          <div class="role-lbl">Tested By (អ្នកធ្វើតេស្ត)</div>
+          <div class="line">Name &amp; Signature / Date</div>
+        </div>
+        <div class="signoff-box">
+          <div class="role-lbl">Approved By (គ្រូបង្រៀន / Product Owner)</div>
+          <div class="line">Name &amp; Signature / Date</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'localbrand_uat_checklist_v1';
+
+    const DEFAULT_CASES = [
+      { id: 'UAT-01', module: 'Splash', title: 'Splash Screen & Render Warmup', steps: '1. បើកកម្មវិធីដំបូង 2. រង់ចាំ Progress Bar ឬចុច រំលង →', expected: 'បង្ហាញ Logo localbrand. រង់ចាំ Backend រួចបញ្ជូនទៅ Auth ឬ Home ដោយគ្មាន Error' },
+      { id: 'UAT-02', module: 'Auth', title: 'Email Sign In & Registration', steps: '1. ចុះឈ្មោះគណនីថ្មី (Email + Password ≥ 8 តួ) 2. ចូលគណនី', expected: 'Password Strength Meter ដំណើរការ ហើយចូលទំព័រដើម / បានជោគជ័យ' },
+      { id: 'UAT-03', module: 'Google OAuth', title: 'Continue with Google (Login & Auto-Register)', steps: '1. ចុចប៊ូតុង Continue with Google 2. ជ្រើសគណនី Gmail', expected: 'Auto-Login ឬ Auto-Register ចូលទំព័រដើម / ភ្លាមៗ និងរក្សា JWT Session' },
+      { id: 'UAT-04', module: 'Security', title: '2FA & Active Device Sessions', steps: '1. បើក Settings → ពាក្យសម្ងាត់ & សុវត្ថិភាព 2. សាកល្បង 2FA & Sessions', expected: 'អាចបិទ/បើក 2FA, មើល Recovery Codes និងឧបករណ៍សកម្មបានត្រឹមត្រូវ' },
+      { id: 'UAT-05', module: 'Profile Sync', title: 'Profile Photo Upload & Logout/Refresh Persistence', steps: '1. Edit Info → បញ្ចូលរូបភាព Profile → Save 2. Logout & Refresh → Login វិញ', expected: 'រូបភាព Profile រក្សាទុកក្នុង MongoDB ហើយបង្ហាញវិញដដែលក្រោយ Login' },
+      { id: 'UAT-06', module: 'Settings', title: 'Bilingual (ខ្មែរ/EN), Currency ($/៛) & Dark Mode', steps: '1. ប្តូរភាសា ខ្មែរ/EN 2. ប្តូរ USD/KHR 3. បិទ/បើក Dark Mode', expected: 'អត្ថបទ តម្លៃទំនិញ និងពណ៌ផ្ទៃប្រែប្រួលភ្លាមៗទូទាំងកម្មវិធី' },
+      { id: 'UAT-07', module: 'Home & Shop', title: 'Product Discovery, Search, Color/Price Filter & Wishlist', steps: '1. ស្វែងរកទំនិញ 2. Filter តាមពណ៌/តម្លៃ 3. ចុចបេះដូងក្រហម', expected: 'លទ្ធផល Filter ត្រឹមត្រូវ, Grid/List ស្អាត, និងទំនិញចូល Wishlist' },
+      { id: 'UAT-08', module: 'Notifications', title: 'Notifications Center & Mark All Read', steps: '1. ចុចរូបកណ្តឹងលើ Home Header 2. Filter Tabs 3. ចុច អានទាំងអស់', expected: 'បង្ហាញដំណឹងពិត/ប្រូម៉ូសិន និងលុប Badge មិនទាន់អានពេលចុច អានទាំងអស់' },
+      { id: 'UAT-09', module: 'Cart', title: 'Cart Quantity Steppers & Free-Shipping Progress', steps: '1. បន្ថែមទំនិញចូល Cart 2. ចុច − / + 3. មើល Progress Bar $50', expected: 'តម្លៃសរុប និង Free-Shipping Progress គណនាត្រឹមត្រូវភ្លាមៗ' },
+      { id: 'UAT-10', module: 'Vouchers', title: 'Vouchers Wallet & Promo Code Application', steps: '1. បើក My Vouchers 2. ចម្លង/ប្រើ WELCOME10 ឬ LOCAL20 ក្នុង Cart', expected: 'បង្ហាញ Perforated Voucher Tickets និងកាត់បញ្ចុះតម្លៃក្នុង Cart ត្រឹមត្រូវ' },
+      { id: 'UAT-11', module: 'Address', title: '4-Level Cambodia Address (Offline Gazetteer)', steps: '1. បន្ថែមអាសយដ្ឋានថ្មី 2. ជ្រើស ខេត្ត → ស្រុក → ឃុំ → ភូមិ', expected: 'ទិន្នន័យ 25 ខេត្ត/ក្រុងផ្ទុក Offline រលូន និងរក្សាទុកជាប់ក្រោយ Refresh' },
+      { id: 'UAT-12', module: 'Checkout', title: 'Checkout Flow (Address + VET/J&T + Payment)', steps: '1. ចូល Checkout 2. ជ្រើស Address, VET/J&T Express, និង KHQR/COD', expected: 'Order Summary គណនាថ្លៃដឹក និងសរុបត្រឹមត្រូវ មុនបញ្ជាក់ការកុម្ម៉ង់' },
+      { id: 'UAT-13', module: 'KHQR Payment', title: 'KHQR Ticket Card, Bank Launch & Success Sheet', steps: '1. បង្កើតការកុម្ម៉ង់ KHQR 2. ពិនិត្យ QR Card, Countdown & Polling', expected: 'KhqrTicketCard ក្បាលក្រហមស្អាត, ប៊ូតុង Save/Copy ដើរ, និងបង្ហាញ បង់ប្រាក់ជោគជ័យ! ពេល Paid' },
+      { id: 'UAT-14', module: 'Orders', title: 'Order History & Vertical Tracking Timeline', steps: '1. បើក ប្រវត្តិកុម្ម៉ង់ 2. ចុច តាមដានផ្ទាល់ លើការកុម្ម៉ង់', expected: 'បង្ហាញ OrderDetailScreen ជាមួយ Tracking Timeline និងវិក្កយបត្រលម្អិត' },
+      { id: 'UAT-15', module: 'Orders Action', title: 'Confirm Received, Rating (+50 BluePoints) & Reorder', steps: '1. ចុច បានទទួលរួច 2. វាយតម្លៃ ★ 3. ចុច ទិញម្តងទៀត', expected: 'ប្តូរស្ថានភាពទៅ បានទទួល, ផ្តល់ពិន្ទុ និងបញ្ចូលទំនិញទៅ Cart វិញ' },
+      { id: 'UAT-16', module: 'Usability', title: 'Overall UX, Khmer Readability & Zero Overflow', steps: '1. រកមើលគ្រប់អេក្រង់លើទូរស័ព្ទ/Browser', expected: 'UI ស្អាត រលូន អក្សរខ្មែរមិនបាក់ជួរ ឬ Overflow និងត្រៀមរួចរាល់សម្រាប់ប្រើប្រាស់' }
+    ];
+
+    let state = loadState();
+    let currentFilter = 'all';
+
+    function loadState() {
+      const today = new Date().toISOString().slice(0, 10);
+      const fallback = {
+        meta: {
+          testerName: '',
+          testerRole: 'Instructor / Reviewer',
+          platform: 'Android APK (Release)',
+          testDate: today,
+          appVersion: 'v1.0.0 • Render / Local',
+        },
+        results: {},
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          meta: { ...fallback.meta, ...(parsed.meta || {}) },
+          results: parsed.results || {},
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function initMetaInputs() {
+      document.getElementById('testerName').value = state.meta.testerName || '';
+      document.getElementById('testerRole').value = state.meta.testerRole || 'Instructor / Reviewer';
+      document.getElementById('platform').value = state.meta.platform || 'Android APK (Release)';
+      document.getElementById('testDate').value = state.meta.testDate || '';
+      document.getElementById('appVersion').value = state.meta.appVersion || 'v1.0.0 • Render / Local';
+    }
+
+    function saveMeta() {
+      state.meta = {
+        testerName: document.getElementById('testerName').value,
+        testerRole: document.getElementById('testerRole').value,
+        platform: document.getElementById('platform').value,
+        testDate: document.getElementById('testDate').value,
+        appVersion: document.getElementById('appVersion').value,
+      };
+      persist();
+    }
+
+    function getCaseResult(id) {
+      return state.results[id] || { status: 'pending', note: '' };
+    }
+
+    function updateStatus(id, status) {
+      const prev = getCaseResult(id);
+      state.results[id] = { ...prev, status };
+      persist();
+      renderTable();
+      updateKPIs();
+    }
+
+    function updateNote(id, note) {
+      const prev = getCaseResult(id);
+      state.results[id] = { ...prev, note };
+      persist();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('#filterGroup .pill').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderTable();
+    }
+
+    function markAllPass() {
+      DEFAULT_CASES.forEach((c) => {
+        const prev = getCaseResult(c.id);
+        state.results[c.id] = { ...prev, status: 'pass' };
+      });
+      persist();
+      renderTable();
+      updateKPIs();
+    }
+
+    function resetAll() {
+      if (!confirm('តើអ្នកចង់សម្អាតលទ្ធផល UAT ទាំងអស់មែនទេ?')) return;
+      state.results = {};
+      persist();
+      renderTable();
+      updateKPIs();
+    }
+
+    function updateKPIs() {
+      let pass = 0, fail = 0, blocked = 0, pending = 0;
+      DEFAULT_CASES.forEach((c) => {
+        const s = getCaseResult(c.id).status;
+        if (s === 'pass') pass++;
+        else if (s === 'fail') fail++;
+        else if (s === 'blocked') blocked++;
+        else pending++;
+      });
+      const total = DEFAULT_CASES.length;
+      const rate = total ? Math.round((pass / total) * 100) : 0;
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiPass').textContent = pass;
+      document.getElementById('kpiFail').textContent = fail;
+      document.getElementById('kpiBlocked').textContent = blocked;
+      document.getElementById('kpiPending').textContent = pending;
+      document.getElementById('kpiRate').textContent = `${rate}%`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('uatBody');
+      const rows = DEFAULT_CASES.filter((c) => {
+        const res = getCaseResult(c.id);
+        if (currentFilter !== 'all' && res.status !== currentFilter) return false;
+        if (!q) return true;
+        return (
+          c.id.toLowerCase().includes(q) ||
+          c.module.toLowerCase().includes(q) ||
+          c.title.toLowerCase().includes(q) ||
+          c.steps.toLowerCase().includes(q)
+        );
+      });
+
+      tbody.innerHTML = rows.map((c) => {
+        const res = getCaseResult(c.id);
+        const statusClass = `status-${res.status}`;
+        const labelMap = { pass: 'PASS', fail: 'FAIL', blocked: 'BLOCKED', pending: 'PENDING' };
+        return `
+          <tr>
+            <td>
+              <span class="id-badge">${c.id}</span><br />
+              <span class="module-tag">${c.module}</span>
+            </td>
+            <td>
+              <div class="case-title">${escapeHtml(c.title)}</div>
+              <div class="case-steps">${escapeHtml(c.steps)}</div>
+            </td>
+            <td>${escapeHtml(c.expected)}</td>
+            <td>
+              <select class="status-select ${statusClass}" onchange="updateStatus('${c.id}', this.value)">
+                <option value="pending" ${res.status === 'pending' ? 'selected' : ''}>Pending</option>
+                <option value="pass" ${res.status === 'pass' ? 'selected' : ''}>Pass</option>
+                <option value="fail" ${res.status === 'fail' ? 'selected' : ''}>Fail</option>
+                <option value="blocked" ${res.status === 'blocked' ? 'selected' : ''}>Blocked</option>
+              </select>
+              <span class="print-badge ${statusClass}">${labelMap[res.status]}</span>
+            </td>
+            <td>
+              <textarea
+                class="note-input"
+                placeholder="Actual result / notes..."
+                oninput="updateNote('${c.id}', this.value)"
+              >${escapeHtml(res.note)}</textarea>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    initMetaInputs();
+    renderTable();
+    updateKPIs();
+  </script>
+</body>
+</html>

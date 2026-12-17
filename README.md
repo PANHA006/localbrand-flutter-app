@@ -102,3 +102,4 @@ All planning and test documentation is located in [`docs/wiki/`](docs/wiki/Home.
 - [Week 5 — Orders, 4-Concept Testing & Release](docs/wiki/Week-5-Orders-Testing-Release.md)
 - [Test Plan (4 Concepts)](docs/wiki/Test-Plan-4-Concepts.md)
 - [Test Results](docs/wiki/Test-Results.md)
+- [Interactive UAT Checklist & PDF Export](docs/uat/uat-checklist.html)

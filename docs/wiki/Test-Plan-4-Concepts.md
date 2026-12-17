@@ -85,6 +85,7 @@
   - **UAT-02 (Bilingual & Theme)**៖ ប្តូរភាសា `ខ្មែរ / EN`, រូបិយប័ណ្ណ `$ / ៛`, និង Light/Dark Mode ឃើញពាក្យខ្មែរត្រឹមត្រូវ ងាយស្រួលអាន។
   - **UAT-03 (Profile Persistence)**៖ បញ្ចូលរូបភាព Profile ថ្មី → Logout → បិទបើកកម្មវិធី → Login វិញ រូបភាពនៅតែរក្សាទុកដដែល។
   - **UAT-04 (Checkout & KHQR)**៖ ជ្រើសអាសយដ្ឋានកម្ពុជា (ខេត្ត→ស្រុក→ឃុំ→ភូមិ), ជ្រើស VET/J&T, បើក KHQR Ticket Card ស្អាត និងតាមដានការកុម្ម៉ង់ក្នុង `Orders`។
+- **Interactive UAT Checklist & PDF Export**៖ បើក `docs/uat/uat-checklist.html` ក្នុង Browser ដើម្បីធីក `Pass/Fail/Blocked`, បន្ថែម Notes, និងចុច **Export PDF Report** (ក្រដាស A4 មានតារាងលទ្ធផល និងប្រអប់ Sign-Off)។
 
 ---
 
