@@ -14,16 +14,18 @@ class SecurityScreen extends ConsumerWidget {
   const SecurityScreen({super.key});
 
   static const Color _royalBlue = Color(0xFF2563EB);
-  static const Color _surfaceBg = Color(0xFFF8FAFC);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(securityProvider);
     final notifier = ref.read(securityProvider.notifier);
     final score = state.securityScore;
+    final theme = Theme.of(context);
+    final cardColor = theme.colorScheme.surface;
+    final borderColor = theme.colorScheme.outline;
 
     return Scaffold(
-      backgroundColor: _surfaceBg,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SubPageAppBar(
         title: 'ពាក្យសម្ងាត់ & សុវត្ថិភាព',
         actions: [
@@ -71,9 +73,9 @@ class SecurityScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               children: [
@@ -165,11 +167,11 @@ class SecurityScreen extends ConsumerWidget {
           const _SectionHeader(title: 'ពាក្យសម្ងាត់ & ជីវមាត្រ'),
           const SizedBox(height: 10),
           Material(
-            color: Colors.white,
+            color: cardColor,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: Color(0xFFE2E8F0)),
+              side: BorderSide(color: borderColor),
             ),
             child: Column(
               children: [
@@ -269,9 +271,9 @@ class SecurityScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               children: [
@@ -292,9 +294,9 @@ class SecurityScreen extends ConsumerWidget {
               width: double.infinity,
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.white,
+                  backgroundColor: cardColor,
                   foregroundColor: _royalBlue,
-                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  side: BorderSide(color: borderColor),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -324,7 +326,7 @@ class SecurityScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFFECACA)),
             ),
@@ -490,16 +492,22 @@ class _TwoFactorOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFF8FAFF) : const Color(0xFFF8FAFC),
+          color: selected
+              ? (isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFF))
+              : (isDark ? const Color(0xFF0B1329) : const Color(0xFFF8FAFC)),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
+            color: selected
+                ? const Color(0xFF2563EB)
+                : theme.colorScheme.outline,
           ),
         ),
         child: Row(

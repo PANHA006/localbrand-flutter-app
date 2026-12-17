@@ -15,9 +15,12 @@ class PaymentMethodsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(paymentMethodsProvider);
+    final theme = Theme.of(context);
+    final cardColor = theme.colorScheme.surface;
+    final borderColor = theme.colorScheme.outline;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SubPageAppBar(
         title: 'វិធីទូទាត់ប្រាក់',
         actions: [
@@ -57,9 +60,9 @@ class PaymentMethodsScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: cardColor,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: borderColor),
               ),
               child: Column(
                 children: [
@@ -105,9 +108,9 @@ class PaymentMethodsScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               children: [
@@ -227,8 +230,8 @@ class PaymentMethodsScreen extends ConsumerWidget {
       bottomNavigationBar: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+          color: cardColor,
+          border: Border(top: BorderSide(color: borderColor)),
         ),
         child: SafeArea(
           top: false,
@@ -304,16 +307,17 @@ class _SavedCardContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: card.isDefault
               ? const Color(0xFF93C5FD)
-              : Colors.grey.shade200,
+              : theme.colorScheme.outline,
         ),
       ),
       child: Column(

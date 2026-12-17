@@ -293,7 +293,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     if (user == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: SubPageAppBar(
           title: isKm ? 'ការទូទាត់ប្រាក់' : 'Checkout',
           onBack: () => context.canPop() ? context.pop() : context.go('/cart'),
@@ -304,7 +304,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     if (cartState.items.isEmpty) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: SubPageAppBar(
           title: isKm ? 'ការទូទាត់ប្រាក់' : 'Checkout',
           onBack: () => context.canPop() ? context.pop() : context.go('/cart'),
@@ -354,7 +354,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         : 'J&T Express';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: SubPageAppBar(
         title: isKm ? 'ការទូទាត់ប្រាក់' : 'Checkout',
         onBack: () => context.canPop() ? context.pop() : context.go('/cart'),

@@ -295,8 +295,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ? displayName[0].toUpperCase()
         : 'L';
 
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cardColor = theme.colorScheme.surface;
+    final borderColor = theme.colorScheme.outline;
+
     return Scaffold(
-      backgroundColor: _surfaceBg,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SubPageAppBar(
         title: isKm ? 'កែប្រែព័ត៌មាន' : 'Edit Information',
         actions: [
@@ -348,9 +353,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,15 +481,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       bottomNavigationBar: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+          color: cardColor,
+          border: Border(top: BorderSide(color: borderColor)),
         ),
         child: Row(
           children: [
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFF1F5F9),
-                foregroundColor: Colors.black87,
+                backgroundColor: isDark
+                    ? const Color(0xFF1E293B)
+                    : const Color(0xFFF1F5F9),
+                foregroundColor: theme.colorScheme.onSurface,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 14,

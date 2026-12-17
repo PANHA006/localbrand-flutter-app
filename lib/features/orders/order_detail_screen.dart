@@ -18,7 +18,6 @@ class OrderDetailScreen extends ConsumerWidget {
   const OrderDetailScreen({super.key, required this.order});
 
   static const Color _royalBlue = Color(0xFF2563EB);
-  static const Color _surfaceBg = Color(0xFFF8FAFC);
 
   String _carrierLabel(String raw) {
     final upper = raw.toUpperCase();
@@ -158,8 +157,12 @@ class OrderDetailScreen extends ConsumerWidget {
     );
     final displaySubtotal = itemsSubtotal > 0 ? itemsSubtotal : order.totalUsd;
 
+    final theme = Theme.of(context);
+    final cardColor = theme.colorScheme.surface;
+    final borderColor = theme.colorScheme.outline;
+
     return Scaffold(
-      backgroundColor: _surfaceBg,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SubPageAppBar(
         title: isKm ? 'ព័ត៌មានលម្អិតការកុម្ម៉ង់' : 'Order Details',
         onBack: () => context.canPop() ? context.pop() : context.go('/orders'),
@@ -182,9 +185,9 @@ class OrderDetailScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,9 +308,9 @@ class OrderDetailScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,9 +342,9 @@ class OrderDetailScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,9 +429,9 @@ class OrderDetailScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,9 +498,9 @@ class OrderDetailScreen extends ConsumerWidget {
         top: false,
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+          decoration: BoxDecoration(
+            color: cardColor,
+            border: Border(top: BorderSide(color: borderColor)),
           ),
           child: Row(
             children: [

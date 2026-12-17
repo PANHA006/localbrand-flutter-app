@@ -70,7 +70,7 @@ class _VouchersScreenState extends ConsumerState<VouchersScreen> {
     showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),

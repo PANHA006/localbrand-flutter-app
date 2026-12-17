@@ -181,11 +181,15 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.existing != null;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cardColor = theme.colorScheme.surface;
+    final borderColor = theme.colorScheme.outline;
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: cardColor,
+        surfaceTintColor: cardColor,
         leading: IconButton(
           icon: const Icon(Icons.chevron_left_rounded, size: 28),
           onPressed: () => context.pop(),
@@ -213,9 +217,9 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,8 +418,8 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
       bottomNavigationBar: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+          color: cardColor,
+          border: Border(top: BorderSide(color: borderColor)),
         ),
         child: SafeArea(
           top: false,
@@ -423,8 +427,10 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
             children: [
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFF1F5F9),
-                  foregroundColor: Colors.black87,
+                  backgroundColor: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFF1F5F9),
+                  foregroundColor: theme.colorScheme.onSurface,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 14,

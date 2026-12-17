@@ -15,9 +15,12 @@ class AddressesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final addresses = ref.watch(addressesProvider);
+    final theme = Theme.of(context);
+    final cardColor = theme.colorScheme.surface;
+    final borderColor = theme.colorScheme.outline;
 
     return Scaffold(
-      backgroundColor: _surfaceBg,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SubPageAppBar(
         title: 'អាសយដ្ឋានដឹកជញ្ជូន',
         actions: [
@@ -41,9 +44,9 @@ class AddressesScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: borderColor),
             ),
             child: Row(
               children: [
@@ -108,7 +111,7 @@ class AddressesScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(32),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: cardColor,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
@@ -135,10 +138,10 @@ class AddressesScreen extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: addr.isDefault ? _royalBlue : Colors.grey.shade200,
+                    color: addr.isDefault ? _royalBlue : borderColor,
                     width: addr.isDefault ? 1.5 : 1,
                   ),
                 ),
@@ -336,8 +339,8 @@ class AddressesScreen extends ConsumerWidget {
       bottomNavigationBar: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+          color: cardColor,
+          border: Border(top: BorderSide(color: borderColor)),
         ),
         child: FilledButton.icon(
           style: FilledButton.styleFrom(
