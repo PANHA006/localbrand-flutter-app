@@ -49,11 +49,11 @@ flowchart TB
 
 ## 4. ផែនការធ្វើតេស្ត និងលទ្ធផល (Quality Assurance)
 
-- **[[Test Plan (4 Testing Concepts)|Test-Plan-4-Concepts]]** — ផែនការធ្វើតេស្តទាំង ៤ គោលការណ៍៖
-  1. **Unit Testing** (Models, Config, Riverpod Notifiers, Persistence)
-  2. **Widget Testing** (UI, Validation, Theme/Locale, Bottom Sheets)
-  3. **Integration & API Contract Testing** (`GoRouter` Redirects, MongoDB JSON Contract, Checkout/Orders Flows)
-  4. **Resilience, Cold-Start & Performance Testing** (Render ~5s Cold Start, 60s Timeout, 3s Bakong Quota, Offline 4-Level Gazetteer, Responsive Layout)
+- **[[Test Plan (4 Testing Concepts)|Test-Plan-4-Concepts]]** — ផែនការធ្វើតេស្តទាំង ៤ កម្រិត៖
+  1. **Unit Testing** (Single function, method, model, or notifier in isolation)
+  2. **Integration Testing** (Connected modules, local storage, and REST API contracts)
+  3. **System Testing** (End-to-end workflows, security, performance, and responsive UI)
+  4. **User Acceptance Testing (UAT)** (Real-world user scenarios, Khmer/EN usability, and class demo sign-off)
 - **[[Test Results|Test-Results]]** — កំណត់ត្រាលទ្ធផល Run ពិតប្រាកដ (`dart format`, `flutter analyze`, និង `106/106` tests across 26 files)។
 
 ---

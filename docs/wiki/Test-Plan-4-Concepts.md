@@ -1,100 +1,95 @@
 # Test Plan — 4 Testing Concepts (`localbrand.` Flutter App)
 
-ឯកសារនេះកំណត់ផែនការធ្វើតេស្តផ្លូវការសម្រាប់កម្មវិធី Flutter **localbrand.** ដោយផ្អែកលើ **គោលការណ៍តេស្តទាំង ៤ (4 Testing Concepts)** ដើម្បីធានាភាពត្រឹមត្រូវនៃ Logic, គុណភាព UI/UX, ភាពត្រូវគ្នាជាមួយ Backend API, និងភាពធន់ក្នុងស្ថានភាពជាក់ស្តែង (Render Cold Start & Offline)។
+ឯកសារនេះកំណត់ផែនការធ្វើតេស្តសម្រាប់កម្មវិធី **`localbrand.`** ដោយផ្អែកលើ **គោលការណ៍តេស្តទាំង ៤ កម្រិត (4 Testing Concepts)** ពីកម្រិតកូដតូចបំផុត រហូតដល់ការវាយតម្លៃដោយអ្នកប្រើប្រាស់ពិតមុនពេលដាក់ឱ្យប្រើប្រាស់។
 
 ---
 
-## 1. ស្ថាបត្យកម្មយុទ្ធសាស្ត្រតេស្ត ៤ គោលការណ៍ (4-Concept Testing Strategy)
+## 1. តារាងប្រៀបធៀបកម្រិតតេស្តទាំង ៤ (Overview Comparison)
 
-```mermaid
-flowchart TB
-    C1["1. Unit Testing (Logic, Models, Config, Notifiers)"] --> C2["2. Widget Testing (UI, Forms, Theme, Sheets)"]
-    C2 --> C3["3. Integration & API Contract Testing (GoRouter, Flows, JSON)"]
-    C3 --> C4["4. Resilience, Cold-Start & Performance Testing (Render, Offline, Quota, Responsive)"]
-```
-
-| គោលការណ៍ (Concept) | ចំនួន Test Files | គោលដៅសំខាន់ | ឧបករណ៍ / បច្ចេកទេស |
-| :--- | :---: | :--- | :--- |
-| **1. Unit Testing** | 6 files | Business Logic, State, Config, Persistence | `test(...)`, `ProviderContainer`, `SharedPreferences.setMockInitialValues` |
-| **2. Widget Testing** | 11 files | UI Rendering, Validation, Interactions, Overflow | `testWidgets(...)`, `WidgetTester`, `find`, `tap`, `enterText` |
-| **3. Integration & Contract** | 8 files | Cross-screen Navigation, Auth Guard, JSON Schema | `GoRouter`, Fake Services, Contract Assertions |
-| **4. Resilience & Performance** | 5 files *(cross-cutting)* | Render Cold Start, Offline Gazetteer, KHQR Quota, Responsive | `Completer` delay simulation, Unreachable mocks, Multi-viewport |
+| Level | Scope (វិសាលភាព) | Who Does It | Main Question Answered |
+| :--- | :--- | :--- | :--- |
+| **1. Unit Testing** | Single function / method / class | Developers | Does this small piece of logic work? |
+| **2. Integration Testing** | Connected modules / services / APIs | Developers or QA engineers | Do these parts talk to each other properly? |
+| **3. System Testing** | Entire integrated application | QA / Test engineers | Does the whole system meet requirements end-to-end? |
+| **4. User Acceptance Testing (UAT)** | Real-world user scenarios | End users, clients, product owners, or instructors | Is this ready for actual users to use? |
 
 ---
 
-## 2. លម្អិតគោលការណ៍តេស្តទាំង ៤ (Detailed 4 Concepts)
+## 2. លម្អិតគោលការណ៍តេស្តទាំង ៤ (Detailed 4 Testing Concepts)
 
-### Concept 1 — Unit Testing (ការតេស្ត Logic, Models & State)
-- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ថារាល់ Function, Model Serialization, URL Resolution, និង Riverpod State Notifiers ដំណើរការត្រឹមត្រូវដោយមិនពឹងផ្អែកលើ UI ឬ Network។
-- **ករណីតេស្ត និងឯកសារ (`test/`)**៖
-  1. `test/api_foundation_test.dart` — ផ្ទៀងផ្ទាត់ `AppConfig.resolveApiBaseUrl` (Debug local vs Release HTTPS Render), `connectTimeout = 60s`, និង `khqrPollInterval = 3s`។
-  2. `test/auth_service_test.dart` — ផ្ទៀងផ្ទាត់ `AuthService` sign-in, token persistence ក្នុង `TokenStorage`, និង `restoreSession`។
-  3. `test/cambodia_data_test.dart` — ផ្ទៀងផ្ទាត់បញ្ជីខេត្ត/ក្រុង ២៥, ក្រុមហ៊ុនដឹកជញ្ជូន (VET / J&T), និងការបម្លែង USD ↔ KHR (`4,100 ៛`)។
-  4. `test/cart_test.dart` — ផ្ទៀងផ្ទាត់ `CartNotifier` (add, remove, increment, decrement, subtotal, promo discount)។
-  5. `test/orders_test.dart` — ផ្ទៀងផ្ទាត់ `OrderModel` parsing, status transitions និង total calculations។
-  6. `test/profile_avatar_persistence_test.dart` — ផ្ទៀងផ្ទាត់ `CustomerProfileNotifier.save()` Sync `avatarUrl` ទៅ Backend និងស្តាររូបភាពឡើងវិញពី `BackendUser` ក្រោយ Logout/Refresh។
-
-### Concept 2 — Widget Testing (ការតេស្ត UI Components & User Interactions)
-- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ថា UI Widget បង្ហាញត្រឹមត្រូវទាំងភាសាខ្មែរ/អង់គ្លេស, Light/Dark Theme, Form Validation, Interactive Bottom Sheets, និងគ្មាន Overflow។
-- **ករណីតេស្ត និងឯកសារ (`test/`)**៖
-  1. `test/splash_screen_test.dart` — បង្ហាញ `SplashBrandHero`, Feature Pills, `SplashLoadingFooter`, និង SSL Footer។
-  2. `test/auth_screen_test.dart` — Form validation, Error SnackBar, និងប៊ូតុងពេញជួរ `Continue with Google` (គ្មាន Apple/Meta)។
-  3. `test/home_redesign_test.dart` — Hero Carousel, Color-Coded Categories, Flash Deals, Mood Pills, និង Size Picker។
-  4. `test/shop_redesign_test.dart` — Search + Sort, Lookbook, Color Swatches, Red Heart, និង Grid/List View Toggle។
-  5. `test/cart_redesign_test.dart` — Free-Shipping Progress Card, Circular Steppers, និង Cross-Sell Shelf។
-  6. `test/khqr_payment_screen_test.dart` — `KhqrTicketCard` (Bakong Red Header), Bank Buttons (`ABA`), Polling State, និង `KhqrSuccessSheet` (`បង់ប្រាក់ជោគជ័យ!`)។
-  7. `test/vouchers_screen_test.dart` — `72px` Header, Redeem Code, VIP Banner, និង Perforated Coupon Tickets។
-  8. `test/security_screen_test.dart` — `72px` Header, 2FA Toggles, Password Sheet, Active Sessions, និង Delete Account Card។
-  9. `test/notifications_screen_test.dart` — `72px` Header, Category Filters, Alert Feed, និង Mark All Read។
-  10. `test/edit_profile_avatar_test.dart` — Photo Picker Sheet, URL Input, និងការលុបរូបភាពប្រវត្តិរូប។
-  11. `test/widget_test.dart` — 5-Tab Bottom Navigation (`Home`, `Shop`, `Bag`, `Wishlist`, `Settings`) និង Language/Theme Toggle។
-
-### Concept 3 — Integration & API Contract Testing (ការតេស្តលំហូរ និង JSON Contract)
-- **គោលបំណង**៖ ផ្ទៀងផ្ទាត់ការតភ្ជាប់ឆ្លងទំព័រ (End-to-End Navigation Flows), Auth Guard Redirects, និងភាពត្រូវគ្នានៃ JSON Contract រវាង Flutter និង Express/MongoDB Backend។
-- **ករណីតេស្ត និងឯកសារ (`test/`)**៖
-  1. `test/router_auth_guard_test.dart` — Single `GoRouter` Instance (`appRouterProvider`) និង Redirect ពេល Login, Logout, និង `401 Unauthorized`។
-  2. `test/mongodb_contract_test.dart` — ផ្ទៀងផ្ទាត់ JSON Contract នៃ Products/Orders ពី MongoDB Backend។
-  3. `test/catalog_test.dart` — ផ្ទៀងផ្ទាត់ `catalogProvider` stream និង `LocalbrandApp` rendering។
-  4. `test/checkout_test.dart` — លំហូរ Checkout (Address, VET/J&T Carrier, KHQR/COD Payment)។
-  5. `test/orders_redesign_test.dart` — Navigation ពី `OrdersScreen` → `OrderDetailScreen` ពេលចុច Track។
-  6. `test/track_order_screen_test.dart` — ស្វែងរកលេខកុម្ម៉ង់ និងបង្ហាញ Tracking Timeline។
-  7. `test/payment_methods_test.dart` — `PaymentMethodsScreen` (KHQR, ABA, ACLEDA, PCI Notice) → `CardFormScreen`។
-  8. `test/address_form_test.dart` — `AddressFormScreen` custom label input និង 4-level cascading pickers។
-
-### Concept 4 — Resilience, Cold-Start & Performance Testing (ការតេស្តភាពធន់ និងល្បឿន)
-- **គោលបំណង**៖ ធានាថាកម្មវិធីដំណើរការរលូន និងមិនគាំងនៅពេល Server យឺត (Render Cold Start), ពេលគ្មានអ៊ីនធឺណិត, ពេល Polling ត្រូវគោរព API Quota, និងនៅលើទំហំអេក្រង់ខុសៗគ្នា។
-- **ករណីតេស្តសំខាន់ៗ**៖
-  1. **Render Cold-Start Warmup (`test/splash_screen_test.dart`)** — ប្រើ `Completer<ApiHealth>` ពន្យារពេល ~5 វិនាទី ដើម្បីផ្ទៀងផ្ទាត់ថា `SplashScreen` រង់ចាំ Server ដោយមិនទាន់ចាកចេញមុន និងបង្ហាញ `ព្យាយាមម្តងទៀត` / `បន្តចូលកម្មវិធី →` ពេល Server មិនឆ្លើយតប។
-  2. **Timeouts & Bakong Quota (`test/api_foundation_test.dart`)** — ផ្ទៀងផ្ទាត់ Timeout `60s` និងចន្លោះពេល Poll `3s` ដើម្បីការពារ Daily Quota។
-  3. **Offline 4-Level Gazetteer (`test/address_form_test.dart`)** — ផ្ទៀងផ្ទាត់ការផ្ទុកខេត្ត ២៥ និងស្រុក/ឃុំ/ភូមិ ពី `cambodia_gazetteer.json` ដោយមិនប្រើអ៊ីនធឺណិត។
-  4. **Scoped Persistence (`test/header_and_persistence_test.dart`, `test/profile_avatar_persistence_test.dart`)** — ផ្ទៀងផ្ទាត់ថាទិន្នន័យ User (Address, Cards, Avatar) មិនបាត់បង់ពេល Refresh/Logout/Login វិញ។
-  5. **Responsive Multi-Viewport (`test/widget_test.dart`)** — តេស្តទាំង Mobile Viewport និង Desktop WebApp Layout ដោយគ្មាន RenderFlex Overflow។
+### Concept 1 — Unit Testing
+- **និយមន័យ (Focus)**៖ ផ្តោតលើការតេស្តផ្នែកកូដតូចបំផុតដោយឯករាជ្យ (Single function, method, notifier, ឬ model class) ដោយផ្តាច់ចេញពី Database និង UI ទាំងស្រុង។
+- **គោលបំណង (Goal)**៖ បញ្ជាក់ថា Logic ជាក់លាក់មួយផ្តល់លទ្ធផលត្រឹមត្រូវតាម Input ដែលបានកំណត់។
+- **អ្នកអនុវត្ត (Who does it)**៖ Developers។
+- **ឧទាហរណ៍ក្នុង `localbrand.`**៖
+  - តេស្ត `CartNotifier` ដើម្បីបញ្ជាក់ថាការប្រើគូប៉ុង `WELCOME10` (10% OFF) លើទំនិញ `$50.00` ត្រឡប់លទ្ធផល `$45.00` និងគណនា Free Shipping ត្រឹមត្រូវ ដោយមិនចាំបាច់ភ្ជាប់ Database ឬ UI។
+  - តេស្ត `AppConfig.resolveApiBaseUrl` និង `formatPrice` (USD ↔ KHR)។
+- **ឯកសារតេស្តក្នុងគម្រោង**៖
+  - `test/api_foundation_test.dart`
+  - `test/auth_service_test.dart`
+  - `test/cambodia_data_test.dart`
+  - `test/cart_test.dart`
+  - `test/orders_test.dart`
+  - `test/profile_avatar_persistence_test.dart`
 
 ---
 
-## 3. បរិយាកាស និងលក្ខខណ្ឌតេស្ត (Test Environment & Pass Criteria)
-
-### បរិយាកាសតេស្ត (Test Environment)
-- **Framework**: `flutter_test` (Flutter SDK stable, Dart `^3.14.2`)
-- **Mocking & Isolation**:
-  - `SharedPreferences.setMockInitialValues({})` សម្រាប់ Local Storage
-  - Fake / Recording Services (`_FakeAuthService`, `_DelayedHealthService`, `_FakeCheckoutService`) ជៀសវាងការហៅ Production DB ផ្ទាល់
-  - `ProviderScope` overrides សម្រាប់ Riverpod Dependency Injection
-- **CI Automation**: `.github/workflows/flutter_ci.yml` រត់រាល់ពេល Push និង Pull Request លើ Branch `main`
-
-### របៀបដំណើរការតេស្ត (Commands)
-```powershell
-cd d:\Desktop\localbrand\flutter_app
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze --no-pub
-flutter test --no-pub --reporter expanded
-```
-
-### លក្ខណៈវិនិច្ឆ័យជោគជ័យ (Exit / Pass Criteria)
-- ✅ **Formatting**: `0` formatting differences across all Dart files (`lib/` and `test/`)
-- ✅ **Static Analysis**: `No issues found!` (`flutter analyze --no-pub`)
-- ✅ **Automated Tests**: `106 / 106` test cases pass (`100%`), `0` skipped, `0` pending timers
+### Concept 2 — Integration Testing
+- **និយមន័យ (Focus)**៖ ផ្តោតលើរបៀបដែល Module, Service, State Notifier, និង External Component (ដូចជា REST API ឬ Local Storage) ទំនាក់ទំនង និងធ្វើការជាមួយគ្នា។
+- **គោលបំណង (Goal)**៖ ចាប់ឱ្យបាននូវកំហុស Interface Mismatch, API Contract ខុសគ្នា, ឬ Data-Flow Bugs រវាងផ្នែកដែលភ្ជាប់គ្នា។
+- **អ្នកអនុវត្ត (Who does it)**៖ Developers ឬ QA Engineers។
+- **ឧទាហរណ៍ក្នុង `localbrand.`**៖
+  - ផ្ទៀងផ្ទាត់ថា `CheckoutScreen` ផ្ញើ Order Payload ត្រឹមត្រូវទៅ Backend REST API (`POST /api/orders`), ទទួល `KhqrPayload` មកបង្ហាញលើ `KhqrPaymentScreen`, និង Polling ផ្ទៀងផ្ទាត់ការបង់ប្រាក់។
+  - ផ្ទៀងផ្ទាត់ JSON Contract នៃ `ProductRepository` ជាមួយ MongoDB `/api/products`, `GoRouter` Auth Guard, និង `CustomerProfileNotifier` Sync ជាមួយ `PATCH /api/auth/me`។
+- **ឯកសារតេស្តក្នុងគម្រោង**៖
+  - `test/mongodb_contract_test.dart`
+  - `test/router_auth_guard_test.dart`
+  - `test/catalog_test.dart`
+  - `test/checkout_test.dart`
+  - `test/khqr_payment_screen_test.dart`
+  - `test/address_form_test.dart`
+  - `test/payment_methods_test.dart`
+  - `test/header_and_persistence_test.dart`
 
 ---
 
-⬅️ មុន៖ [[Week 5 — Orders, 4-Concept Testing & Release|Week-5-Orders-Testing-Release]] | 🏠 [[Home]] | បន្ទាប់៖ [[Test Results|Test-Results]] ➡️
+### Concept 3 — System Testing
+- **និយមន័យ (Focus)**៖ វាយតម្លៃកម្មវិធីទាំងមូលដែលបានតភ្ជាប់ពេញលេញ (UI + State + Backend/Staging) ធៀបនឹងតម្រូវការបច្ចេកទេស និងមុខងារ (Functional, Security, Performance, & Responsive UI)។
+- **គោលបំណង (Goal)**៖ ធានាថា End-to-End Workflows, សុវត្ថិភាព (2FA/Auth), ភាពធន់នឹង Render Cold Start, និង Responsive Layout ដំណើរការរលូនទូទាំងប្រព័ន្ធ។
+- **អ្នកអនុវត្ត (Who does it)**៖ QA / Test Engineers។
+- **ឧទាហរណ៍ក្នុង `localbrand.`**៖
+  - ដើរតាមដំណើរការពេញលេញរបស់អ្នកប្រើ៖ `SplashScreen` (Render Warmup) → Login តាម `Continue with Google` → ស្វែងរកទំនិញក្នុង `Home/Shop` → បន្ថែមចូល `Cart` → ជ្រើសអាសយដ្ឋាន ៤ កម្រិត & VET Express → បង់ប្រាក់ `KHQR` → ពិនិត្យ `OrdersScreen` & `OrderDetailScreen`។
+  - ពិនិត្យ Layout ទាំង Mobile និង Desktop WebApp មិនឱ្យមាន RenderFlex Overflow។
+- **ឯកសារតេស្តក្នុងគម្រោង**៖
+  - `test/splash_screen_test.dart`
+  - `test/auth_screen_test.dart`
+  - `test/home_redesign_test.dart`
+  - `test/shop_redesign_test.dart`
+  - `test/cart_redesign_test.dart`
+  - `test/orders_redesign_test.dart`
+  - `test/track_order_screen_test.dart`
+  - `test/vouchers_screen_test.dart`
+  - `test/security_screen_test.dart`
+  - `test/notifications_screen_test.dart`
+  - `test/edit_profile_avatar_test.dart`
+  - `test/widget_test.dart`
+
+---
+
+### Concept 4 — User Acceptance Testing (UAT)
+- **និយមន័យ (Focus)**៖ ដំណាក់កាលចុងក្រោយមុនពេល Launch/Demo ដែលកម្មវិធីពេញលេញត្រូវបានសាកល្បងពីទស្សនៈរបស់អ្នកប្រើប្រាស់ពិត ឬ Stakeholder។
+- **គោលបំណង (Goal)**៖ ផ្ទៀងផ្ទាត់ភាពងាយស្រួលប្រើប្រាស់ (Usability), ការបកប្រែភាសាខ្មែរ/អង់គ្លេស, Business Rules, និងភាពរួចរាល់សម្រាប់ការប្រើប្រាស់ពិត ឬការបង្ហាញក្នុងថ្នាក់រៀន។
+- **អ្នកអនុវត្ត (Who does it)**៖ End Users, Clients, Product Owners, ឬ Instructors (គ្រូបង្រៀន)។
+- **ឧទាហរណ៍ និង Checklist សម្រាប់ `localbrand.` (Class Demo & APK UAT)**៖
+  - **UAT-01 (Onboarding & Auth)**៖ បើកកម្មវិធីឃើញ Splash Screen រង់ចាំ Render, ចុច `Continue with Google` ចូលគណនីបានដោយមិនបាច់វាយ Form វែង។
+  - **UAT-02 (Bilingual & Theme)**៖ ប្តូរភាសា `ខ្មែរ / EN`, រូបិយប័ណ្ណ `$ / ៛`, និង Light/Dark Mode ឃើញពាក្យខ្មែរត្រឹមត្រូវ ងាយស្រួលអាន។
+  - **UAT-03 (Profile Persistence)**៖ បញ្ចូលរូបភាព Profile ថ្មី → Logout → បិទបើកកម្មវិធី → Login វិញ រូបភាពនៅតែរក្សាទុកដដែល។
+  - **UAT-04 (Checkout & KHQR)**៖ ជ្រើសអាសយដ្ឋានកម្ពុជា (ខេត្ត→ស្រុក→ឃុំ→ភូមិ), ជ្រើស VET/J&T, បើក KHQR Ticket Card ស្អាត និងតាមដានការកុម្ម៉ង់ក្នុង `Orders`។
+
+---
+
+## 3. លក្ខណៈវិនិច្ឆ័យឆ្លងកាត់ (Exit Criteria)
+- `dart format --output=none --set-exit-if-changed lib test` → **0 formatting changes**
+- `flutter analyze --no-pub` → **No issues found!**
+- `flutter test --no-pub` → **100% Automated Tests Pass (106 / 106)**
+- **UAT Sign-off** → តេស្តលើ Android APK (`app-release.apk`) និង Flutter Web ដំណើរការរលូនគ្រប់ Scenario។
