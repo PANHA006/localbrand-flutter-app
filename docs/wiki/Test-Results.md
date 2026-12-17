@@ -62,3 +62,5 @@
 | **UAT-02** | ប្តូរភាសា `ខ្មែរ / EN`, រូបិយប័ណ្ណ `$ / ៛`, និង Light/Dark Mode | ✅ Verified in `widget_test.dart` & UI |
 | **UAT-03** | ប្តូររូបភាព Profile → Logout → Refresh → Login វិញ | ✅ Verified via `PATCH /api/auth/me` & `profile_avatar_persistence_test.dart` |
 | **UAT-04** | បញ្ជាទិញពេញលេញ៖ Cart → 4-Level Address → VET/J&T → KHQR → Track Order | ✅ Ready for Class Demo |
+
+> **Interactive UAT Checklist & PDF Export**: បើក `docs/uat/uat-checklist.html` ក្នុង Browser ដើម្បីធីកលទ្ធផល UAT ទាំង ១៦ ករណី និងចុច **Export PDF Report** ជាឯកសារ A4 PDF ផ្លូវការ។
