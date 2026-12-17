@@ -367,6 +367,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isKm = ref.watch(langProvider) == 'km';
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final cardColor = theme.colorScheme.surface;
@@ -382,7 +383,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
           onPressed: () => context.pop(),
         ),
         title: Text(
-          widget.existing == null ? 'បន្ថែមអាសយដ្ឋានថ្មី' : 'កែប្រែអាសយដ្ឋាន',
+          widget.existing == null
+              ? (isKm ? 'បន្ថែមអាសយដ្ឋានថ្មី' : 'Add New Address')
+              : (isKm ? 'កែប្រែអាសយដ្ឋាន' : 'Edit Address'),
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
         centerTitle: true,
@@ -402,17 +405,21 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               children: [
                 TextField(
                   controller: _labelCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'ឈ្មោះទីតាំង / ស្លាកអាសយដ្ឋាន *',
-                    hintText: 'ឧ. ផ្ទះ, ការិយាល័យ, ខុនដូ...',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: isKm
+                        ? 'ឈ្មោះទីតាំង / ស្លាកអាសយដ្ឋាន *'
+                        : 'Address Label *',
+                    hintText: isKm
+                        ? 'ឧ. ផ្ទះ, ការិយាល័យ, ខុនដូ...'
+                        : 'e.g. Home, Office, Condo...',
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'ឈ្មោះអ្នកទទួល *',
+                  decoration: InputDecoration(
+                    labelText: isKm ? 'ឈ្មោះអ្នកទទួល *' : 'Recipient Name *',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -672,9 +679,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                 ),
               ),
               onPressed: () => context.pop(),
-              child: const Text(
-                'បោះបង់',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              child: Text(
+                isKm ? 'បោះបង់' : 'Cancel',
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(width: 12),

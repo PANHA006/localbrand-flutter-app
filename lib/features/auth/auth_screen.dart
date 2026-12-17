@@ -238,6 +238,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final strength = _passwordStrength(_passwordCtrl.text);
+    final isKm = ref.watch(langProvider) == 'km';
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -289,11 +290,39 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           letterSpacing: 0.3,
                         ),
                       ),
+                      const Spacer(),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => ref.read(langProvider.notifier).toggle(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Text(
+                            isKm ? 'ខ្មែរ / EN' : 'EN / ខ្មែរ',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    _isRegister ? 'Create your account' : 'Welcome back',
+                    _isRegister
+                        ? (isKm ? 'បង្កើតគណនីថ្មី' : 'Create your account')
+                        : (isKm ? 'សូមស្វាគមន៍មកវិញ' : 'Welcome back'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 26,
@@ -303,8 +332,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   const SizedBox(height: 6),
                   Text(
                     _isRegister
-                        ? 'Join Localbrand Cambodia for exclusive drops.'
-                        : 'Sign in to continue shopping your local favorites.',
+                        ? (isKm
+                              ? 'ចូលរួមជាមួយ localbrand. កម្ពុជាសម្រាប់ម៉ូដថ្មីៗ។'
+                              : 'Join Localbrand Cambodia for exclusive drops.')
+                        : (isKm
+                              ? 'ចូលគណនីដើម្បីបន្តទិញទំនិញដែលអ្នកចូលចិត្ត។'
+                              : 'Sign in to continue shopping your local favorites.'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 14,
@@ -343,14 +376,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: isDark
+                              ? const Color(0xFF0B1329)
+                              : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
                           children: [
                             Expanded(
                               child: AuthSegmentButton(
-                                label: 'Sign In',
+                                label: isKm ? 'ចូលគណនី' : 'Sign In',
                                 selected: !_isRegister,
                                 onTap: () =>
                                     setState(() => _isRegister = false),
@@ -358,7 +393,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             ),
                             Expanded(
                               child: AuthSegmentButton(
-                                label: 'Create Account',
+                                label: isKm ? 'បង្កើតគណនី' : 'Create Account',
                                 selected: _isRegister,
                                 onTap: () => setState(() => _isRegister = true),
                               ),
@@ -373,13 +408,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           controller: _nameCtrl,
                           textInputAction: TextInputAction.next,
                           decoration: _inputDecoration(
-                            label: 'Full Name',
+                            label: isKm ? 'ឈ្មោះពេញ' : 'Full Name',
                             icon: Icons.person_outline,
                           ),
                           validator: (v) {
                             if (!_isRegister) return null;
                             if (v == null || v.trim().isEmpty) {
-                              return 'Please enter your full name';
+                              return isKm
+                                  ? 'សូមបញ្ចូលឈ្មោះពេញ'
+                                  : 'Please enter your full name';
                             }
                             return null;
                           },
@@ -392,15 +429,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         decoration: _inputDecoration(
-                          label: 'Email Address',
+                          label: isKm ? 'អាសយដ្ឋានអ៊ីមែល' : 'Email Address',
                           icon: Icons.email_outlined,
                         ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
-                            return 'Please enter your email';
+                            return isKm
+                                ? 'សូមបញ្ចូលអ៊ីមែល'
+                                : 'Please enter your email';
                           }
                           if (!v.contains('@')) {
-                            return 'Enter a valid email address';
+                            return isKm
+                                ? 'សូមបញ្ចូលអ៊ីមែលឱ្យបានត្រឹមត្រូវ'
+                                : 'Enter a valid email address';
                           }
                           return null;
                         },
@@ -416,14 +457,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             FilteringTextInputFormatter.digitsOnly,
                           ],
                           decoration: _inputDecoration(
-                            label: 'Mobile Number',
+                            label: isKm ? 'លេខទូរស័ព្ទ' : 'Mobile Number',
                             icon: Icons.phone_outlined,
                             prefixText: '+855 ',
                           ),
                           validator: (v) {
                             if (!_isRegister) return null;
                             if (v == null || v.trim().length < 8) {
-                              return 'Enter a valid Cambodia mobile number';
+                              return isKm
+                                  ? 'សូមបញ្ចូលលេខទូរស័ព្ទកម្ពុជាឱ្យត្រឹមត្រូវ'
+                                  : 'Enter a valid Cambodia mobile number';
                             }
                             return null;
                           },
@@ -438,7 +481,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           if (_isRegister) setState(() {});
                         },
                         decoration: _inputDecoration(
-                          label: 'Password',
+                          label: isKm ? 'ពាក្យសម្ងាត់' : 'Password',
                           icon: Icons.lock_outline,
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -454,10 +497,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ),
                         validator: (v) {
                           if (v == null || v.isEmpty) {
-                            return 'Please enter your password';
+                            return isKm
+                                ? 'សូមបញ្ចូលពាក្យសម្ងាត់'
+                                : 'Please enter your password';
                           }
                           if (_isRegister && v.length < _minPasswordLength) {
-                            return 'Password must be at least $_minPasswordLength characters';
+                            return isKm
+                                ? 'ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច $_minPasswordLength តួ'
+                                : 'Password must be at least $_minPasswordLength characters';
                           }
                           return null;
                         },
@@ -469,7 +516,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           controller: _confirmPasswordCtrl,
                           obscureText: _obscureConfirmPassword,
                           decoration: _inputDecoration(
-                            label: 'Confirm Password',
+                            label: isKm
+                                ? 'បញ្ជាក់ពាក្យសម្ងាត់'
+                                : 'Confirm Password',
                             icon: Icons.lock_outline,
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -556,9 +605,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             ),
                             TextButton(
                               onPressed: _showForgotPasswordSheet,
-                              child: const Text(
-                                'Forgot Password?',
-                                style: TextStyle(
+                              child: Text(
+                                isKm
+                                    ? 'ភ្លេចពាក្យសម្ងាត់?'
+                                    : 'Forgot Password?',
+                                style: const TextStyle(
                                   color: _royalBlue,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
@@ -589,7 +640,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 ),
                               )
                             : Text(
-                                _isRegister ? 'Create Account' : 'Sign In',
+                                _isRegister
+                                    ? (isKm ? 'បង្កើតគណនី' : 'Create Account')
+                                    : (isKm ? 'ចូលគណនី' : 'Sign In'),
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -606,9 +659,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             Icons.fingerprint,
                             color: _royalBlue,
                           ),
-                          label: const Text(
-                            'Sign in with Face ID / Biometric',
-                            style: TextStyle(
+                          label: Text(
+                            isKm
+                                ? 'ចូលដោយស្កេនមុខ / ម្រាមដៃ'
+                                : 'Sign in with Face ID / Biometric',
+                            style: const TextStyle(
                               color: _royalBlue,
                               fontWeight: FontWeight.w600,
                             ),
@@ -630,7 +685,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Text(
-                              'Or continue with',
+                              isKm ? 'ឬបន្តជាមួយ' : 'Or continue with',
                               style: TextStyle(
                                 color: Colors.grey.shade500,
                                 fontSize: 12,

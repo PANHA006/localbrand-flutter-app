@@ -181,6 +181,7 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.existing != null;
+    final isKm = ref.watch(langProvider) == 'km';
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final cardColor = theme.colorScheme.surface;
@@ -195,7 +196,9 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
           onPressed: () => context.pop(),
         ),
         title: Text(
-          isEdit ? 'កែប្រែព័ត៌មានកាត' : 'ភ្ជាប់កាត Visa ថ្មី',
+          isEdit
+              ? (isKm ? 'កែប្រែព័ត៌មានកាត' : 'Edit Card Details')
+              : (isKm ? 'ភ្ជាប់កាត Visa ថ្មី' : 'Link New Card'),
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
         centerTitle: true,
@@ -224,9 +227,12 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'ប្រភេទកាត (Card Network)',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                Text(
+                  isKm ? 'ប្រភេទកាត (Card Network)' : 'Card Network',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Row(

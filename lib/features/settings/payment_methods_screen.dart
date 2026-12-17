@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/providers/app_providers.dart';
 import '../../core/widgets/sub_page_app_bar.dart';
 import 'controllers/payment_methods_controller.dart';
 import 'data/payment_method_models.dart';
@@ -14,6 +15,7 @@ class PaymentMethodsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isKm = ref.watch(langProvider) == 'km';
     final state = ref.watch(paymentMethodsProvider);
     final theme = Theme.of(context);
     final cardColor = theme.colorScheme.surface;
@@ -22,7 +24,7 @@ class PaymentMethodsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SubPageAppBar(
-        title: 'វិធីទូទាត់ប្រាក់',
+        title: isKm ? 'វិធីទូទាត់ប្រាក់' : 'Payment Methods',
         actions: [
           IconButton(
             onPressed: () => _openCardForm(context),
@@ -72,13 +74,20 @@ class PaymentMethodsScreen extends ConsumerWidget {
                     color: _royalBlue,
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'មិនទាន់មានកាត Visa ឬធនាគារទេ',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  Text(
+                    isKm
+                        ? 'មិនទាន់មានកាត Visa ឬធនាគារទេ'
+                        : 'No saved Visa or bank cards',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'ភ្ជាប់កាតឥឡូវនេះ ដើម្បីទូទាត់ប្រាក់បានលឿនជាងមុន',
+                    isKm
+                        ? 'ភ្ជាប់កាតឥឡូវនេះ ដើម្បីទូទាត់ប្រាក់បានលឿនជាងមុន'
+                        : 'Link a card now for faster checkout',
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                     textAlign: TextAlign.center,
                   ),
@@ -97,9 +106,9 @@ class PaymentMethodsScreen extends ConsumerWidget {
               ),
             ),
           const SizedBox(height: 18),
-          const Text(
-            'គណនីធនាគារ & KHQR',
-            style: TextStyle(
+          Text(
+            isKm ? 'គណនីធនាគារ & KHQR' : 'Bank Accounts & KHQR',
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: Color(0xFF64748B),

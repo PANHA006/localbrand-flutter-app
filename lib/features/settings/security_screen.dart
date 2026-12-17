@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/auth_service.dart';
+import '../../core/providers/app_providers.dart';
 import '../../core/widgets/sub_page_app_bar.dart';
 import 'controllers/security_controller.dart';
 import 'data/security_models.dart';
@@ -17,6 +18,7 @@ class SecurityScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isKm = ref.watch(langProvider) == 'km';
     final state = ref.watch(securityProvider);
     final notifier = ref.read(securityProvider.notifier);
     final score = state.securityScore;
@@ -27,7 +29,7 @@ class SecurityScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SubPageAppBar(
-        title: 'ពាក្យសម្ងាត់ & សុវត្ថិភាព',
+        title: isKm ? 'ពាក្យសម្ងាត់ & សុវត្ថិភាព' : 'Password & Security',
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -164,7 +166,9 @@ class SecurityScreen extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // Section 2: Password & Biometrics
-          const _SectionHeader(title: 'ពាក្យសម្ងាត់ & ជីវមាត្រ'),
+          _SectionHeader(
+            title: isKm ? 'ពាក្យសម្ងាត់ & ជីវមាត្រ' : 'PASSWORD & BIOMETRICS',
+          ),
           const SizedBox(height: 10),
           Material(
             color: cardColor,
@@ -265,8 +269,12 @@ class SecurityScreen extends ConsumerWidget {
 
           // Section 3: Active Sessions
           _SectionHeader(
-            title: 'គណនីសកម្ម & ឧបករណ៍ (ACTIVE SESSIONS)',
-            trailingText: '${state.sessions.length} ឧបករណ៍',
+            title: isKm
+                ? 'គណនីសកម្ម & ឧបករណ៍ (ACTIVE SESSIONS)'
+                : 'ACTIVE SESSIONS & DEVICES',
+            trailingText: isKm
+                ? '${state.sessions.length} ឧបករណ៍'
+                : '${state.sessions.length} devices',
           ),
           const SizedBox(height: 10),
           Container(
@@ -313,9 +321,11 @@ class SecurityScreen extends ConsumerWidget {
                     await notifier.signOutAllOtherSessions();
                   }
                 },
-                child: const Text(
-                  'ចាកចេញពីឧបករណ៍ផ្សេងទាំងអស់',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                child: Text(
+                  isKm
+                      ? 'ចាកចេញពីឧបករណ៍ផ្សេងទាំងអស់'
+                      : 'Sign out of all other devices',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
             ),

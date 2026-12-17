@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/providers/app_providers.dart';
 import '../../core/widgets/sub_page_app_bar.dart';
 import 'controllers/addresses_controller.dart';
 import 'data/stored_address.dart';
@@ -10,10 +11,10 @@ class AddressesScreen extends ConsumerWidget {
   const AddressesScreen({super.key});
 
   static const Color _royalBlue = Color(0xFF1D4ED8);
-  static const Color _surfaceBg = Color(0xFFF8FAFC);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isKm = ref.watch(langProvider) == 'km';
     final addresses = ref.watch(addressesProvider);
     final theme = Theme.of(context);
     final cardColor = theme.colorScheme.surface;
@@ -22,7 +23,7 @@ class AddressesScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SubPageAppBar(
-        title: 'អាសយដ្ឋានដឹកជញ្ជូន',
+        title: isKm ? 'អាសយដ្ឋានដឹកជញ្ជូន' : 'Delivery Addresses',
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -123,7 +124,9 @@ class AddressesScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'មិនទាន់មានអាសយដ្ឋាននៅឡើយទេ',
+                    isKm
+                        ? 'មិនទាន់មានអាសយដ្ឋាននៅឡើយទេ'
+                        : 'No saved addresses yet',
                     style: TextStyle(
                       color: Colors.grey.shade600,
                       fontWeight: FontWeight.w600,
@@ -179,9 +182,9 @@ class AddressesScreen extends ConsumerWidget {
                               color: _royalBlue,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Text(
-                              'លំនាំដើម',
-                              style: TextStyle(
+                            child: Text(
+                              isKm ? 'លំនាំដើម' : 'Default',
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 11,
@@ -222,7 +225,7 @@ class AddressesScreen extends ConsumerWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: _surfaceBg,
+                        color: theme.scaffoldBackgroundColor,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
@@ -352,9 +355,9 @@ class AddressesScreen extends ConsumerWidget {
           ),
           onPressed: () => _openForm(context),
           icon: const Icon(Icons.add_rounded),
-          label: const Text(
-            'បន្ថែមអាសយដ្ឋានថ្មី (Add Address)',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          label: Text(
+            isKm ? 'បន្ថែមអាសយដ្ឋានថ្មី' : 'Add New Address',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),
         ),
       ),
