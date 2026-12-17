@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "544348218152",
+    "project_id": "project-bd-connect",
+    "storage_bucket": "project-bd-connect.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:544348218152:android:c8e0305b0f8bea915da61d",
+        "android_client_info": {
+          "package_name": "com.example.localbrand"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "544348218152-vra42ts10vfllsghkidfm5ui7f1j91en.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA560BchzkHXIgGTWpQrenkZUKC5-o8TMo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "544348218152-vra42ts10vfllsghkidfm5ui7f1j91en.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

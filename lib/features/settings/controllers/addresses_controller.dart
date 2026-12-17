@@ -1,0 +1,154 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/auth/auth_service.dart';
+import '../../../core/auth/user_scope.dart';
+import '../../../core/providers/app_providers.dart';
+import '../data/stored_address.dart';
+
+final addressesProvider =
+    NotifierProvider<AddressesNotifier, List<StoredAddress>>(
+      AddressesNotifier.new,
+    );
+
+class AddressesNotifier extends Notifier<List<StoredAddress>> {
+  static const _legacyPrefsKey = 'stored_addresses_v1';
+  static const _prefsKeyPrefix = 'stored_addresses_v1_';
+
+  String _activeScope = 'guest';
+  Future<void>? _pendingLoad;
+
+  @override
+  List<StoredAddress> build() {
+    ref.keepAlive();
+    final user = ref.watch(authStateProvider);
+    final scope = resolveUserScope(user);
+    _activeScope = scope;
+    _pendingLoad = _load(scope, user);
+    return const [];
+  }
+
+  Future<void> _load(String scope, BackendUser? user) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_activeScope != scope) return;
+
+    final raw = await ScopedPersistence.readWithFallback(
+      prefs: prefs,
+      prefix: _prefsKeyPrefix,
+      primaryScope: scope,
+      legacyKey: _legacyPrefsKey,
+      user: user,
+    );
+
+    if (_activeScope != scope) return;
+
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final list = (jsonDecode(raw) as List)
+            .whereType<Map>()
+            .map((e) => StoredAddress.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+        state = list;
+        return;
+      } catch (_) {}
+    }
+
+    // Seed from existing customerProfileProvider if available
+    final profile = ref.read(customerProfileProvider);
+    final currentUser = ref.read(authStateProvider);
+    final province = ref.read(defaultProvinceProvider);
+    if (profile.name.isNotEmpty || profile.address.isNotEmpty) {
+      final initial = StoredAddress(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        label: 'ផ្ទះ (Home)',
+        recipientName: profile.name.isNotEmpty
+            ? profile.name
+            : (currentUser?.displayName ?? ''),
+        phone: profile.phone,
+        province: province,
+        district: profile.district,
+        commune: '',
+        village: '',
+        streetAddress: profile.address,
+        carrier: 'VET Express',
+        isDefault: true,
+      );
+      if (_activeScope != scope) return;
+      state = [initial];
+      await _persist();
+    } else {
+      state = const [];
+    }
+  }
+
+  Future<void> _persist() async {
+    final prefs = await SharedPreferences.getInstance();
+    await ScopedPersistence.writeWithBackup(
+      prefs: prefs,
+      prefix: _prefsKeyPrefix,
+      primaryScope: _activeScope,
+      value: jsonEncode(state.map((e) => e.toJson()).toList()),
+    );
+  }
+
+  Future<void> saveAddress(StoredAddress address) async {
+    await _pendingLoad;
+    final exists = state.any((e) => e.id == address.id);
+    var updated = exists
+        ? state.map((e) => e.id == address.id ? address : e).toList()
+        : [...state, address];
+
+    if (address.isDefault || updated.length == 1) {
+      updated = updated
+          .map((e) => e.copyWith(isDefault: e.id == address.id))
+          .toList();
+      await _syncToProfile(address);
+    }
+    state = updated;
+    await _persist();
+  }
+
+  Future<void> setDefault(String id) async {
+    await _pendingLoad;
+    StoredAddress? target;
+    state = state.map((e) {
+      final isTarget = e.id == id;
+      if (isTarget) target = e.copyWith(isDefault: true);
+      return e.copyWith(isDefault: isTarget);
+    }).toList();
+    if (target != null) {
+      await _syncToProfile(target!);
+    }
+    await _persist();
+  }
+
+  Future<void> deleteAddress(String id) async {
+    await _pendingLoad;
+    state = state.where((e) => e.id != id).toList();
+    if (state.isNotEmpty && !state.any((e) => e.isDefault)) {
+      state = [state.first.copyWith(isDefault: true), ...state.skip(1)];
+      await _syncToProfile(state.first);
+    }
+    await _persist();
+  }
+
+  Future<void> _syncToProfile(StoredAddress addr) async {
+    await ref
+        .read(customerProfileProvider.notifier)
+        .save(
+          CustomerProfile(
+            name: addr.recipientName,
+            phone: addr.phone,
+            district: [
+              addr.village,
+              addr.commune,
+              addr.district,
+            ].where((s) => s.trim().isNotEmpty).join(', '),
+            address: addr.streetAddress,
+          ),
+        );
+    await ref.read(defaultProvinceProvider.notifier).setProvince(addr.province);
+  }
+}
