@@ -48,15 +48,24 @@ const double kFreeShippingThreshold = 50.0;
 const double kVetShippingFee = 2.00;
 const double kJndShippingFee = 2.50;
 
-/// Backend គាំទ្រតែកូដនេះ (បញ្ចុះ 10%)។ កូដផ្សេងនឹងត្រូវច្រានចោល។
+/// Backend គាំទ្រតែកូដនេះ (បញ្ចុះ 10%) និង `TEST010` (បញ្ចុះសល់ $0.10 សម្រាប់តេស្ត)។
 const String kSupportedCouponCode = 'WELCOME10';
+const String kTestTenCentsCouponCode = 'TEST010';
+const double kTestTenCentsTargetTotal = 0.10;
 const double kCouponDiscountRate = 0.10;
 
 /// តម្លៃដែល backend នឹងគណនាសម្រាប់ coupon។
 /// Client ប្រើសម្រាប់បង្ហាញប៉ុណ្ណោះ — server នៅតែគណនាឡើងវិញ។
 double calculateCouponDiscount(String? code, double subtotal) {
   if (code == null || subtotal <= 0) return 0;
-  if (code.trim().toUpperCase() != kSupportedCouponCode) return 0;
+  final normalized = code.trim().toUpperCase();
+  if (normalized == kTestTenCentsCouponCode) {
+    if (subtotal <= kTestTenCentsTargetTotal) return 0;
+    return double.parse(
+      (subtotal - kTestTenCentsTargetTotal).toStringAsFixed(2),
+    );
+  }
+  if (normalized != kSupportedCouponCode) return 0;
   return double.parse((subtotal * kCouponDiscountRate).toStringAsFixed(2));
 }
 
@@ -71,7 +80,9 @@ double calculateShippingFee({
   required double subtotalAfterDiscount,
   required String province,
   required ShippingCarrier carrier,
+  String? couponCode,
 }) {
+  if (couponCode?.trim().toUpperCase() == kTestTenCentsCouponCode) return 0.0;
   if (subtotalAfterDiscount <= 0) return 0.0;
   if (isPhnomPenhProvince(province)) return 0.0;
   if (subtotalAfterDiscount >= kFreeShippingThreshold) return 0.0;

@@ -136,7 +136,8 @@ class CartNotifier extends Notifier<CartState> {
       }
     }
     if (matched == null) {
-      if (normalized == kSupportedCouponCode) {
+      if (normalized == kSupportedCouponCode ||
+          normalized == kTestTenCentsCouponCode) {
         state = state.copyWith(appliedVoucher: normalized);
         return true;
       }

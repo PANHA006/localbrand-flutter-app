@@ -148,6 +148,58 @@ class HomeNotificationBellButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _HomeHeaderCircleButton(
+      icon: Icons.notifications_none_rounded,
+      badgeCount: unreadCount,
+      isDark: isDark,
+      iconColor: iconColor,
+      onTap: onTap,
+    );
+  }
+}
+
+/// ប៊ូតុងបញ្ជីចង់បាន (Wishlist) ក្នុង Header ទំព័រដើម។
+class HomeWishlistButton extends StatelessWidget {
+  final int count;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  const HomeWishlistButton({
+    super.key,
+    required this.count,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _HomeHeaderCircleButton(
+      icon: count > 0 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+      badgeCount: count,
+      isDark: isDark,
+      iconColor: const Color(0xFFEF4444),
+      onTap: onTap,
+    );
+  }
+}
+
+class _HomeHeaderCircleButton extends StatelessWidget {
+  final IconData icon;
+  final int badgeCount;
+  final bool isDark;
+  final Color iconColor;
+  final VoidCallback onTap;
+
+  const _HomeHeaderCircleButton({
+    required this.icon,
+    required this.badgeCount,
+    required this.isDark,
+    required this.iconColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(99),
@@ -166,13 +218,9 @@ class HomeNotificationBellButton extends StatelessWidget {
                     : const Color(0xFFE2E8F0),
               ),
             ),
-            child: Icon(
-              Icons.notifications_none_rounded,
-              size: 20,
-              color: iconColor,
-            ),
+            child: Icon(icon, size: 20, color: iconColor),
           ),
-          if (unreadCount > 0)
+          if (badgeCount > 0)
             Positioned(
               top: -3,
               right: -3,
@@ -189,7 +237,7 @@ class HomeNotificationBellButton extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  '$unreadCount',
+                  '$badgeCount',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 10,

@@ -28,16 +28,17 @@ void main() {
     final notifier = container.read(vouchersProvider.notifier);
 
     final initial = container.read(vouchersProvider);
-    expect(initial, hasLength(6));
+    expect(initial, hasLength(7));
+    expect(initial.firstWhere((v) => v.code == 'TEST010').isUsable, isTrue);
     expect(initial.firstWhere((v) => v.code == 'NEWUSER5').isUsable, isTrue);
 
     final redeemed = await notifier.redeemCode('LOCAL20');
     expect(redeemed, isTrue);
-    expect(container.read(vouchersProvider), hasLength(7));
+    expect(container.read(vouchersProvider), hasLength(8));
 
     final claimed = await notifier.claimBluePlusVip();
     expect(claimed, isTrue);
-    expect(container.read(vouchersProvider), hasLength(8));
+    expect(container.read(vouchersProvider), hasLength(9));
     expect(
       container.read(vouchersProvider).any((v) => v.code == 'BLUEVIP8'),
       isTrue,

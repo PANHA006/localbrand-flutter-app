@@ -74,11 +74,11 @@ void main() {
     await tester.tap(find.text('ដកចេញ'));
     await tester.pumpAndSettle();
 
-    expect(find.text('មើលទាំងអស់ (5)'), findsOneWidget);
-    await tester.tap(find.text('មើលទាំងអស់ (5)'));
+    expect(find.text('មើលទាំងអស់ (6)'), findsOneWidget);
+    await tester.tap(find.text('មើលទាំងអស់ (6)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('ប័ណ្ណបញ្ចុះតម្លៃដែលមាន (5)'), findsOneWidget);
+    expect(find.text('ប័ណ្ណបញ្ចុះតម្លៃដែលមាន (6)'), findsOneWidget);
     expect(find.text('NEWUSER5'), findsOneWidget);
     expect(find.text('FREESHIPPP'), findsOneWidget);
 

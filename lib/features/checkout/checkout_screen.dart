@@ -347,6 +347,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       subtotalAfterDiscount: cartState.afterDiscount,
       province: activeProvince,
       carrier: _carrier,
+      couponCode: cartState.appliedVoucher,
     );
     final grandTotal = cartState.afterDiscount + shippingFee;
     final carrierLabel = _carrier == ShippingCarrier.vet

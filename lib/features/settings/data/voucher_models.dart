@@ -43,6 +43,10 @@ class VoucherModel {
   /// គណនាចំនួនបញ្ចុះតម្លៃ (USD) ផ្អែកលើប្រភេទគូប៉ុង និង `subtotal`។
   double calculateDiscount(double subtotal) {
     if (subtotal <= 0 || subtotal < minSpendUsd) return 0.0;
+    if (code.trim().toUpperCase() == 'TEST010') {
+      if (subtotal <= 0.10) return 0.0;
+      return double.parse((subtotal - 0.10).toStringAsFixed(2));
+    }
     switch (type) {
       case VoucherType.percent:
         final pct =
@@ -121,7 +125,26 @@ class VoucherModel {
     'termsKm': termsKm,
   };
 
+  static const VoucherModel test010Voucher = VoucherModel(
+    id: 'v-test010',
+    code: 'TEST010',
+    titleKm: 'គូប៉ុងតេស្តបង់ប្រាក់ត្រឹម \$0.10',
+    titleEn: 'Test Payment Voucher (\$0.10 Total)',
+    descKm:
+        'បញ្ចុះតម្លៃសរុបមកត្រឹម \$0.10 (រួមទាំងដឹកជញ្ជូន) សម្រាប់សាកល្បង KHQR',
+    descEn: 'Discounts order total to \$0.10 (free delivery) for KHQR testing',
+    discountBadge: '\$0.10',
+    subBadge: 'TEST',
+    minSpendUsd: 0.0,
+    expiryLabel: 'សុពលភាព៖ សម្រាប់សាកល្បង',
+    status: VoucherStatus.active,
+    type: VoucherType.fixedAmount,
+    colorHex: 0xFF0EA5E9,
+    termsKm: '• បញ្ចុះតម្លៃសរុបមកត្រឹម \$0.10 ដោយស្វ័យប្រវត្តិ\n• ដឹកជញ្ជូនឥតគិតថ្លៃគ្រប់ខេត្ត/ក្រុង\n• ប្រើសម្រាប់សាកល្បងការបង់ប្រាក់ KHQR',
+  );
+
   static const List<VoucherModel> defaultVouchers = [
+    test010Voucher,
     VoucherModel(
       id: 'v-welcome10',
       code: 'WELCOME10',

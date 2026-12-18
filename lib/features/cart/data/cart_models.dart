@@ -37,10 +37,13 @@ class CartState {
     return calculateCouponDiscount(appliedVoucher, subtotal);
   }
 
-  double get afterDiscount => (subtotal - discount).clamp(0.0, double.infinity);
+  double get afterDiscount => double.parse(
+    (subtotal - discount).clamp(0.0, double.infinity).toStringAsFixed(2),
+  );
 
   /// ដឹកជញ្ជូនឥតគិតថ្លៃតាមច្បាប់ backend (`afterDiscount >= 50`) ឬគូប៉ុង Free Shipping។
   bool get qualifiesFreeShipping =>
+      appliedVoucher?.trim().toUpperCase() == kTestTenCentsCouponCode ||
       (appliedVoucherModel?.isFreeShipping == true &&
           subtotal >= (appliedVoucherModel?.minSpendUsd ?? 0)) ||
       afterDiscount >= kFreeShippingThreshold;
@@ -54,6 +57,9 @@ class CartState {
     required String province,
     required ShippingCarrier carrier,
   }) {
+    if (appliedVoucher?.trim().toUpperCase() == kTestTenCentsCouponCode) {
+      return 0.0;
+    }
     if (appliedVoucherModel?.isFreeShipping == true &&
         subtotal >= (appliedVoucherModel?.minSpendUsd ?? 0)) {
       return 0.0;
@@ -62,6 +68,7 @@ class CartState {
       subtotalAfterDiscount: afterDiscount,
       province: province,
       carrier: carrier,
+      couponCode: appliedVoucher,
     );
   }
 

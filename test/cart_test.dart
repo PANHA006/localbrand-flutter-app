@@ -275,5 +275,37 @@ void main() {
       expect(notifier.applyCoupon('welcome10'), isTrue);
       expect(container.read(cartProvider).appliedVoucher, 'WELCOME10');
     });
+
+    test(
+      'TEST010 discounts total price (including shipping) to \$0.10',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final container = ProviderContainer(
+          overrides: [
+            catalogProvider.overrideWith(
+              (ref) => const Stream<Catalog>.empty(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(cartProvider, (_, _) {});
+        await _settle();
+
+        final notifier = container.read(cartProvider.notifier);
+        notifier.add(_product(price: 25.50), quantity: 2); // subtotal = 51.00
+
+        expect(notifier.applyCoupon('test010'), isTrue);
+        final cart = container.read(cartProvider);
+        expect(cart.appliedVoucher, 'TEST010');
+        expect(cart.discount, 50.90);
+        expect(cart.afterDiscount, 0.10);
+        final fee = cart.shippingFee(
+          province: 'Siem Reap (ខេត្តសៀមរាប)',
+          carrier: ShippingCarrier.jnt,
+        );
+        expect(fee, 0.0);
+        expect(cart.totalWith(fee), 0.10);
+      },
+    );
   });
 }

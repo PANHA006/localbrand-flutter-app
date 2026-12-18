@@ -328,6 +328,12 @@ class AppShell extends ConsumerWidget {
                         ),
                       ),
                     ] else if (pageTitle == null) ...[
+                      HomeWishlistButton(
+                        count: ref.watch(wishlistProvider).length,
+                        isDark: isDark,
+                        onTap: () => context.go('/wishlist'),
+                      ),
+                      const SizedBox(width: 8),
                       HomeNotificationBellButton(
                         unreadCount: ref
                             .watch(notificationsProvider)
@@ -336,7 +342,7 @@ class AppShell extends ConsumerWidget {
                         iconColor: iconColor,
                         onTap: () => context.push('/notifications'),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       HomeProfileAvatarButton(
                         avatar: ref.watch(customerProfileProvider).avatar,
                         initials: resolveProfileInitials(

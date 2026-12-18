@@ -51,7 +51,8 @@ class VouchersNotifier extends Notifier<List<VoucherModel>> {
             .map((e) => VoucherModel.fromJson(Map<String, dynamic>.from(e)))
             .toList();
         if (list.isNotEmpty) {
-          state = list;
+          final hasTest010 = list.any((v) => v.code.toUpperCase() == 'TEST010');
+          state = hasTest010 ? list : [VoucherModel.test010Voucher, ...list];
           return;
         }
       } catch (_) {}
