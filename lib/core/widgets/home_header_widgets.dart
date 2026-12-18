@@ -35,28 +35,22 @@ class HomeBrandHeaderTitle extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF2563EB),
-                  Color(0xFF4F46E5),
-                  Color(0xFF7C3AED),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(14),
+              shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF2563EB).withValues(alpha: 0.25),
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.22),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.shopping_bag_outlined,
-              color: Colors.white,
-              size: 21,
+            child: ClipOval(
+              child: Image.asset(
+                'assets/images/logo app/logo_app.png',
+                width: 42,
+                height: 42,
+                fit: BoxFit.cover,
+              ),
             ),
           ),
           const SizedBox(width: 10),

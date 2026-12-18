@@ -268,16 +268,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.shopping_bag_rounded,
-                          color: Colors.white,
-                          size: 26,
+                      ClipOval(
+                        child: Image.asset(
+                          'assets/images/logo app/logo_app.png',
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
                         ),
                       ),
                       const SizedBox(width: 12),
