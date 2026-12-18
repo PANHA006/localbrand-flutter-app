@@ -14,8 +14,8 @@ import '../orders/pending_payment_store.dart';
 import '../products/product_repository.dart';
 import 'checkout_service.dart';
 import 'payment_models.dart';
+import 'payment_success_screen.dart';
 import 'widgets/khqr_status_line.dart';
-import 'widgets/khqr_success_sheet.dart';
 import 'widgets/khqr_ticket_card.dart';
 
 /// អេក្រង់បង់ប្រាក់ KHQR ពេញលេញ។
@@ -177,20 +177,22 @@ class _KhqrPaymentScreenState extends ConsumerState<KhqrPaymentScreen>
     ref.invalidate(catalogProvider);
     if (!mounted || _successSheetShown) return;
     _successSheetShown = true;
-    final isKm = ref.read(langProvider) == 'km';
-    final currencyMode = ref.read(currencyModeProvider);
-    final formattedAmount =
-        _khqr.amountFormatted ?? formatPrice(widget.args.total, currencyMode);
-    final merchantName = _khqr.merchantName ?? 'LOCALBRAND SHOP';
+    final profile = ref.read(customerProfileProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showKhqrSuccessSheet(
-        context: context,
-        merchantName: merchantName,
-        orderNumber: _orderNumber,
-        formattedAmount: formattedAmount,
-        isKm: isKm,
-        onTrackOrder: () => context.go('/orders'),
+      context.go(
+        '/payment-success',
+        extra: PaymentSuccessArgs(
+          orderNumber: _orderNumber,
+          totalUsd: widget.args.total,
+          totalKhr: widget.args.total * 4100,
+          carrier: 'VET Express',
+          customerName: profile.name,
+          customerPhone: profile.phone,
+          address: [profile.address, profile.district]
+              .where((s) => s.trim().isNotEmpty)
+              .join(', '),
+        ),
       );
     });
   }
@@ -588,10 +590,10 @@ class _KhqrPaymentScreenState extends ConsumerState<KhqrPaymentScreen>
                                 Row(
                                   children: [
                                     for (final bank in const [
-                                      ('ABA', Color(0xFF005F86)),
-                                      ('ACLEDA', Color(0xFF1B3B6F)),
-                                      ('Wing', Color(0xFF84BD00)),
-                                      ('Bakong', Color(0xFFE11D48)),
+                                      ('ABA', 'assets/banks/aba.png'),
+                                      ('ACLEDA', 'assets/banks/acleda.png'),
+                                      ('Wing', 'assets/banks/wing.png'),
+                                      ('Bakong', 'assets/banks/bakong.png'),
                                     ])
                                       Expanded(
                                         child: Padding(
@@ -623,22 +625,16 @@ class _KhqrPaymentScreenState extends ConsumerState<KhqrPaymentScreen>
                                               ),
                                               child: Column(
                                                 children: [
-                                                  Container(
-                                                    width: 28,
-                                                    height: 28,
-                                                    decoration: BoxDecoration(
-                                                      color: bank.$2,
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                    alignment: Alignment.center,
-                                                    child: Text(
-                                                      bank.$1[0],
-                                                      style: const TextStyle(
-                                                        color: Colors.white,
-                                                        fontWeight:
-                                                            FontWeight.w800,
-                                                        fontSize: 12,
-                                                      ),
+                                                  ClipRRect(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          10,
+                                                        ),
+                                                    child: Image.asset(
+                                                      bank.$2,
+                                                      width: 36,
+                                                      height: 36,
+                                                      fit: BoxFit.cover,
                                                     ),
                                                   ),
                                                   const SizedBox(height: 6),

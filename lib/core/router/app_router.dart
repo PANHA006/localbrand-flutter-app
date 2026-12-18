@@ -7,6 +7,7 @@ import '../../features/cart/cart_screen.dart';
 import '../../features/checkout/checkout_screen.dart';
 import '../../features/checkout/khqr_payment_screen.dart';
 import '../../features/checkout/payment_models.dart';
+import '../../features/checkout/payment_success_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/orders/order_detail_screen.dart';
 import '../../features/orders/order_repository.dart';
@@ -129,6 +130,18 @@ final List<RouteBase> _appRoutes = [
   GoRoute(
     path: '/payment-methods',
     builder: (_, _) => const PaymentMethodsScreen(),
+  ),
+  GoRoute(
+    path: '/payment-success',
+    builder: (context, state) {
+      final args = state.extra;
+      if (args is! PaymentSuccessArgs) {
+        return const Scaffold(
+          body: Center(child: Text('Missing receipt data')),
+        );
+      }
+      return PaymentSuccessScreen(args: args);
+    },
   ),
   GoRoute(
     path: '/payment',

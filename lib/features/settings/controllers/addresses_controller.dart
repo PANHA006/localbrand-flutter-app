@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/auth/user_scope.dart';
 import '../../../core/providers/app_providers.dart';
@@ -40,6 +41,35 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
   }
 
   Future<void> _load(String scope, BackendUser? user) async {
+    if (user != null) {
+      try {
+        final res = await ref
+            .read(apiClientProvider)
+            .get<Map<String, dynamic>>('/addresses');
+        final listRaw = res.data?['addresses'];
+        if (_activeScope == scope && listRaw is List) {
+          final remoteList = listRaw
+              .whereType<Map>()
+              .map((e) => StoredAddress.fromJson(Map<String, dynamic>.from(e)))
+              .toList();
+          if (remoteList.isNotEmpty) {
+            _loaded = true;
+            state = remoteList;
+            final prefs = await SharedPreferences.getInstance();
+            await ScopedPersistence.writeWithBackup(
+              prefs: prefs,
+              prefix: _prefsKeyPrefix,
+              primaryScope: scope,
+              value: jsonEncode(remoteList.map((e) => e.toJson()).toList()),
+            );
+            return;
+          }
+        }
+      } catch (_) {
+        // Fallback to local SharedPreferences
+      }
+    }
+
     final prefs = await SharedPreferences.getInstance();
     if (_activeScope != scope) return;
 
@@ -100,12 +130,13 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
   }
 
   Future<void> _persist() async {
+    final payload = state.map((e) => e.toJson()).toList();
     final prefs = await SharedPreferences.getInstance();
     await ScopedPersistence.writeWithBackup(
       prefs: prefs,
       prefix: _prefsKeyPrefix,
       primaryScope: _activeScope,
-      value: jsonEncode(state.map((e) => e.toJson()).toList()),
+      value: jsonEncode(payload),
     );
   }
 
@@ -113,15 +144,34 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
     await _pendingLoad;
     _userClearedAll = false;
     final exists = state.any((e) => e.id == address.id);
-    var updated = exists
-        ? state.map((e) => e.id == address.id ? address : e).toList()
-        : [...state, address];
+    var saved = address;
+    if (ref.read(authStateProvider) != null) {
+      try {
+        final res = exists
+            ? await ref.read(apiClientProvider).put<Map<String, dynamic>>(
+                  '/addresses/${address.id}',
+                  data: address.toJson(),
+                )
+            : await ref.read(apiClientProvider).post<Map<String, dynamic>>(
+                  '/addresses',
+                  data: address.toJson(),
+                );
+        final remote = res.data?['address'];
+        if (remote is Map) {
+          saved = StoredAddress.fromJson(Map<String, dynamic>.from(remote));
+        }
+      } catch (_) {}
+    }
 
-    if (address.isDefault || updated.length == 1) {
+    var updated = exists
+        ? state.map((e) => e.id == address.id ? saved : e).toList()
+        : [...state, saved];
+
+    if (saved.isDefault || updated.length == 1) {
       updated = updated
-          .map((e) => e.copyWith(isDefault: e.id == address.id))
+          .map((e) => e.copyWith(isDefault: e.id == saved.id))
           .toList();
-      await _syncToProfile(address);
+      await _syncToProfile(saved);
     }
     state = updated;
     await _persist();

@@ -68,6 +68,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/banks/
     - assets/images/carriers/
     - assets/images/icons/
     - "assets/images/logo app/"

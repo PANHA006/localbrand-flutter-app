@@ -263,9 +263,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final existing = ref.read(customerProfileProvider);
     final fullName =
         '${_firstNameCtrl.text.trim()} ${_lastNameCtrl.text.trim()}'.trim();
-    await ref
-        .read(customerProfileProvider.notifier)
-        .save(
+
+    try {
+      final updatedUser = await ref.read(authServiceProvider).updateProfile(
+            name: fullName,
+            avatarUrl: _avatar,
+          );
+      ref.read(authStateProvider.notifier).setUser(updatedUser);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+      return;
+    }
+
+    await ref.read(customerProfileProvider.notifier).save(
           existing.copyWith(
             name: fullName,
             avatar: _avatar,
@@ -280,9 +293,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         content: Text(isKm ? 'បានរក្សាទុកព័ត៌មានរួចរាល់' : 'Profile saved'),
       ),
     );
-    if (context.canPop()) {
-      context.pop();
-    }
+    context.go('/settings');
   }
 
   @override

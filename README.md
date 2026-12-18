@@ -24,10 +24,10 @@ A full-featured, bilingual (**ខ្មែរ / English**) Flutter e-commerce mo
 - **Cart, Vouchers & Checkout**:
   - **Cart**: Free-shipping progress bar ($50 threshold), circular quantity steppers, promo codes, and cross-sell shelf.
   - **Vouchers**: Perforated coupon tickets, code redemption (`WELCOME10`, `LOCAL20`, VIP), and one-tap copy/use.
-  - **Checkout & KHQR**: Offline 4-level Cambodia Gazetteer (Province → District → Commune → Village), VET Express / J&T Express selection, Bakong KHQR ticket card with 3s live polling, bank app quick-launch (`ABA`, `ACLEDA`, `Wing`, `Bakong`), and verified payment success sheet.
+  - **Checkout, KHQR & E-Receipt**: Offline + Smart-Cached 4-level Cambodia Gazetteer (Province → District → Commune → Village), VET Express / J&T Express selection, Bakong KHQR ticket card with 3s live polling, branded bank app logos (`ABA`, `ACLEDA`, `Wing`, `Bakong`), full-screen `PaymentSuccessScreen` (`/payment-success`) with PNG E-Receipt capture, and automated Gmail SMTP E-Receipt delivery.
 - **Orders, Theme & Profile Persistence**:
   - Order history, live delivery spotlight, vertical tracking timeline, rating (`+50 BluePoints`), and reorder.
-  - Profile photo upload (camera/gallery/URL) synced to MongoDB (`PATCH /api/auth/me`) across logout and refresh.
+  - Dedicated MongoDB `/api/addresses` persistence synced across logout and refresh, plus Profile photo upload (camera/gallery/URL) synced to MongoDB (`PATCH /api/auth/me`).
   - **100% Light & Dark Mode** and **100% Bilingual (`ខ្មែរ / English`)** across all 20 screens with USD (`$`) / KHR (`៛`) currency formatting.
 
 ---
@@ -53,7 +53,7 @@ lib/
     ├── products/              # HomeScreen, ShopScreen, CatalogRepository
     ├── wishlist/              # WishlistScreen + Scoped Persistence
     ├── cart/                  # CartScreen, CartNotifier
-    ├── checkout/              # CheckoutScreen, KhqrPaymentScreen, KhqrTicketCard, KhqrSuccessSheet
+    ├── checkout/              # CheckoutScreen, KhqrPaymentScreen, PaymentSuccessScreen, KhqrTicketCard
     ├── orders/                # OrdersScreen, OrderDetailScreen, TrackOrderScreen
     ├── notifications/         # NotificationsScreen
     └── settings/              # SettingsScreen, EditProfile, Addresses, Payments, Security, Vouchers
