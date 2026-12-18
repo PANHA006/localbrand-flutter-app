@@ -19,6 +19,8 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
 
   String _activeScope = 'guest';
   Future<void>? _pendingLoad;
+  bool _loaded = false;
+  bool _userClearedAll = false;
 
   @override
   List<StoredAddress> build() {
@@ -26,6 +28,13 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
     final user = ref.watch(authStateProvider);
     final scope = resolveUserScope(user);
     _activeScope = scope;
+    _loaded = false;
+    _userClearedAll = false;
+    ref.listen<CustomerProfile>(customerProfileProvider, (_, next) {
+      if (_loaded && state.isEmpty && !_userClearedAll) {
+        _seedFromProfile(next, scope);
+      }
+    });
     _pendingLoad = _load(scope, user);
     return const [];
   }
@@ -50,16 +59,23 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
             .whereType<Map>()
             .map((e) => StoredAddress.fromJson(Map<String, dynamic>.from(e)))
             .toList();
-        state = list;
-        return;
+        if (list.isNotEmpty) {
+          _loaded = true;
+          state = list;
+          return;
+        }
       } catch (_) {}
     }
 
-    // Seed from existing customerProfileProvider if available
-    final profile = ref.read(customerProfileProvider);
+    _loaded = true;
+    await _seedFromProfile(ref.read(customerProfileProvider), scope);
+  }
+
+  Future<void> _seedFromProfile(CustomerProfile profile, String scope) async {
+    if (_activeScope != scope || state.isNotEmpty || _userClearedAll) return;
     final currentUser = ref.read(authStateProvider);
     final province = ref.read(defaultProvinceProvider);
-    if (profile.name.isNotEmpty || profile.address.isNotEmpty) {
+    if (profile.name.isNotEmpty && profile.address.isNotEmpty) {
       final initial = StoredAddress(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         label: 'ផ្ទះ (Home)',
@@ -95,6 +111,7 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
 
   Future<void> saveAddress(StoredAddress address) async {
     await _pendingLoad;
+    _userClearedAll = false;
     final exists = state.any((e) => e.id == address.id);
     var updated = exists
         ? state.map((e) => e.id == address.id ? address : e).toList()
@@ -127,7 +144,9 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
   Future<void> deleteAddress(String id) async {
     await _pendingLoad;
     state = state.where((e) => e.id != id).toList();
-    if (state.isNotEmpty && !state.any((e) => e.isDefault)) {
+    if (state.isEmpty) {
+      _userClearedAll = true;
+    } else if (!state.any((e) => e.isDefault)) {
       state = [state.first.copyWith(isDefault: true), ...state.skip(1)];
       await _syncToProfile(state.first);
     }
@@ -135,10 +154,11 @@ class AddressesNotifier extends Notifier<List<StoredAddress>> {
   }
 
   Future<void> _syncToProfile(StoredAddress addr) async {
+    final existing = ref.read(customerProfileProvider);
     await ref
         .read(customerProfileProvider.notifier)
         .save(
-          CustomerProfile(
+          existing.copyWith(
             name: addr.recipientName,
             phone: addr.phone,
             district: [

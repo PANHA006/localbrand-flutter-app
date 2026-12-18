@@ -2,6 +2,8 @@
 /// Field ទាំងអស់យកតាម backend `routes/orders.js` និង `routes/payments.js`។
 library;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 /// KHQR payload ដែល backend ត្រឡប់មកវិញ។
 class KhqrPayload {
   final bool configured;
@@ -207,3 +209,20 @@ class KhqrPaymentArgs {
     required this.khqr,
   });
 }
+
+class ActiveKhqrPaymentNotifier extends Notifier<KhqrPaymentArgs?> {
+  @override
+  KhqrPaymentArgs? build() {
+    ref.keepAlive();
+    return null;
+  }
+
+  void setArgs(KhqrPaymentArgs args) => state = args;
+
+  void clear() => state = null;
+}
+
+final activeKhqrPaymentProvider =
+    NotifierProvider<ActiveKhqrPaymentNotifier, KhqrPaymentArgs?>(
+      ActiveKhqrPaymentNotifier.new,
+    );

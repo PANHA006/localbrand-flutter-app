@@ -141,11 +141,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       ref.invalidate(myOrdersProvider);
       if (!mounted) return;
 
+      final existingProfile = ref.read(customerProfileProvider);
       unawaited(
         ref
             .read(customerProfileProvider.notifier)
             .save(
-              CustomerProfile(
+              existingProfile.copyWith(
                 name: activeAddress.recipientName,
                 phone: activeAddress.phone,
                 district: districtText,
@@ -204,15 +205,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
         );
 
-        context.push(
-          '/payment',
-          extra: KhqrPaymentArgs(
-            orderNumber: result.orderNumber,
-            total: result.total,
-            totalKhr: result.totalKhr,
-            khqr: khqr,
-          ),
+        final paymentArgs = KhqrPaymentArgs(
+          orderNumber: result.orderNumber,
+          total: result.total,
+          totalKhr: result.totalKhr,
+          khqr: khqr,
         );
+        ref.read(activeKhqrPaymentProvider.notifier).setArgs(paymentArgs);
+        context.push('/payment', extra: paymentArgs);
         return;
       }
 

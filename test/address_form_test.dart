@@ -1,8 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:localbrand/features/settings/controllers/addresses_controller.dart';
+import 'package:localbrand/features/settings/controllers/settings_controllers.dart';
 import 'package:localbrand/features/settings/data/cambodia_geo_repository.dart';
 import 'package:localbrand/features/settings/widgets/address_form_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -60,5 +65,29 @@ void main() {
         expect(find.text('BlueExpress'), findsNothing);
       },
     );
+
+    test('AddressesNotifier seeds from customerProfileProvider when stored list is empty', () async {
+      SharedPreferences.setMockInitialValues({
+        'stored_addresses_v1': '[]',
+        'localbrand-profile': jsonEncode({
+          'name': 'Pa Panha',
+          'phone': '0969859006',
+          'district': 'Stoung',
+          'address': 'k13, Thlok',
+        }),
+      });
+
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      container.read(addressesProvider);
+      container.read(customerProfileProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      final addresses = container.read(addressesProvider);
+      expect(addresses, hasLength(1));
+      expect(addresses.first.recipientName, 'Pa Panha');
+      expect(addresses.first.streetAddress, 'k13, Thlok');
+    });
   });
 }

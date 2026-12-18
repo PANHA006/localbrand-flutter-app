@@ -133,10 +133,31 @@ final List<RouteBase> _appRoutes = [
   GoRoute(
     path: '/payment',
     builder: (context, state) {
-      final args = state.extra;
-      if (args is! KhqrPaymentArgs) {
-        return const Scaffold(
-          body: Center(child: Text('Missing payment data')),
+      final extraArgs = state.extra;
+      final container = ProviderScope.containerOf(context, listen: false);
+      final args = extraArgs is KhqrPaymentArgs
+          ? extraArgs
+          : container.read(activeKhqrPaymentProvider);
+      if (args == null) {
+        return Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.qr_code_2_rounded, size: 52),
+                  const SizedBox(height: 12),
+                  const Text('Missing payment data'),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => context.go('/orders'),
+                    child: const Text('View Orders'),
+                  ),
+                ],
+              ),
+            ),
+          ),
         );
       }
       return KhqrPaymentScreen(args: args);
